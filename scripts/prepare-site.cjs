@@ -1,0 +1,298 @@
+const fs = require('node:fs/promises');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const captureDir = path.join(root, 'original-capture');
+const publicDir = path.join(root, 'public');
+const publicAssetsDir = path.join(publicDir, 'assets');
+const invitation = require('../src/data/invitation.json');
+const coverDate = invitation.events.brideFamily.date.replaceAll('/', '.');
+
+function replaceHeadline(html, id, text) {
+  const escaped = text.split(/(<br\s*\/?\s*>)/i).map(part => {
+    if (/^<br\s*\/?\s*>$/i.test(part)) return '<br>';
+    return part.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  }).join('');
+  const pattern = new RegExp(`(<div id="${id}"[^>]*>[\\s\\S]*?<(p|h[1-6])\\b[^>]*class="[^"]*ladi-headline[^"]*"[^>]*>)[\\s\\S]*?(<\\/\\2>)`);
+  return html.replace(pattern, (_, before, tagName, after) => `${before}${escaped}${after}`);
+}
+
+function fileExtension(asset) {
+  const type = asset.contentType || '';
+  if (type.includes('svg')) return '.svg';
+  if (type.includes('png')) return '.png';
+  if (type.includes('webp')) return '.webp';
+  if (type.includes('jpeg')) return '.jpg';
+  if (type.includes('font/woff2')) return '.woff2';
+  if (type.includes('font/woff')) return '.woff';
+  if (type.includes('font/otf')) return '.otf';
+  if (type.includes('font/ttf')) return '.ttf';
+  if (type.includes('css')) return '.css';
+  if (type.includes('javascript')) return '.js';
+  return path.extname(new URL(asset.url).pathname) || '.bin';
+}
+
+function remapUrls(source, urlMap) {
+  let output = source.replaceAll('&amp;', '&');
+  for (const [remoteUrl, localUrl] of urlMap) output = output.split(remoteUrl).join(localUrl);
+  return output;
+}
+
+async function main() {
+  const pagePath = path.join(captureDir, 'page.json');
+  const manifestPath = path.join(captureDir, 'asset-manifest.json');
+  const page = JSON.parse(await fs.readFile(pagePath, 'utf8'));
+  const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  await fs.mkdir(publicAssetsDir, { recursive: true });
+  const musicPath = path.join(publicAssetsDir, 'music', 'wedding-music.mp3');
+  await fs.access(musicPath);
+  const coverImageData = `data:image/png;base64,${(await fs.readFile(path.join(publicAssetsDir, 'invitation-cover.png'))).toString('base64')}`;
+
+  const urlMap = new Map();
+  const inventory = [];
+  for (let index = 0; index < manifest.length; index++) {
+    const asset = manifest[index];
+    if (!asset.file) continue;
+    const sourceFile = path.join(captureDir, asset.file);
+    const extension = fileExtension(asset);
+    const targetName = `original-${String(index + 1).padStart(3, '0')}${extension}`;
+    const targetFile = path.join(publicAssetsDir, targetName);
+    await fs.copyFile(sourceFile, targetFile);
+    const localUrl = `/assets/${targetName}`;
+    urlMap.set(asset.url, localUrl);
+    inventory.push({ file: targetName, source: asset.url, type: asset.contentType || 'unknown', bytes: asset.bytes || 0 });
+  }
+
+  const loraRegular = manifest.find(asset => asset.url.includes('/lora-regular-'));
+  if (loraRegular) {
+    const regularIndex = manifest.indexOf(loraRegular) + 1;
+    urlMap.set(
+      'https://w.ladicdn.com/6322a62f2dad980013bb5005/lora-semibold-20250421105928-zwl-g.ttf',
+      `/assets/original-${String(regularIndex).padStart(3, '0')}.ttf`,
+    );
+  }
+
+  const primaryPhotos = [
+    'Gemini_Generated_Image_0bd6dde8c35b19ec.jpg',
+    'Gemini_Generated_Image_76bd384928b2c8ac.jpg',
+    'Gemini_Generated_Image_9b158942a0d94cbc.jpg',
+    'Gemini_Generated_Image_b9d92ea0de501e9f.jpg',
+    'Gemini_Generated_Image_bc77459ec1398fd2.jpg',
+  ];
+  for (const file of primaryPhotos) {
+    await fs.access(path.join(publicAssetsDir, 'img-primary', file));
+  }
+  const photoBindings = [
+    ['mo-phong-bi-duoi-', primaryPhotos[0]],
+    ['mo-phong-bi-tren-', primaryPhotos[1]],
+    ['duoi-phong-bi-', primaryPhotos[2]],
+    ['all-of-me-loves-all-of-you-', primaryPhotos[3]],
+    ['screenshot_1795453488-', primaryPhotos[4]],
+    ['screenshot_1795453471-', primaryPhotos[0]],
+    ['anh-thank-you-cuoi-', primaryPhotos[4]],
+    ['album-anh-chung-1-', primaryPhotos[0]],
+    ['album-anh-chung-2-', primaryPhotos[1]],
+    ['album-anh-chung-3-', primaryPhotos[2]],
+    ['album-anh-chung-4-', primaryPhotos[3]],
+    ['album-anh-chung-5-', primaryPhotos[4]],
+  ];
+  const replacementInventory = [];
+  for (const asset of manifest) {
+    const binding = photoBindings.find(([sourcePart]) => asset.url.includes(sourcePart));
+    if (!binding) continue;
+    const localUrl = `/assets/img-primary/${binding[1]}`;
+    urlMap.set(asset.url, localUrl);
+    replacementInventory.push({ source: asset.url, replacement: localUrl });
+  }
+
+  for (const asset of manifest.filter(item => (item.contentType || '').includes('css') && item.file)) {
+    const extension = fileExtension(asset);
+    const targetName = `original-${String(manifest.indexOf(asset) + 1).padStart(3, '0')}${extension}`;
+    const targetFile = path.join(publicAssetsDir, targetName);
+    const css = await fs.readFile(targetFile, 'utf8');
+    await fs.writeFile(targetFile, remapUrls(css, urlMap));
+  }
+
+  let html = page.html;
+  html = remapUrls(html, urlMap);
+  const headlineText = {
+    HEADLINE4: coverDate,
+    HEADLINE129: `${invitation.shortBride}<br>`,
+    HEADLINE130: invitation.shortGroom,
+    HEADLINE132: `Ông: ${invitation.brideParents[0]}<br>Bà: ${invitation.brideParents[1]}<br>`,
+    HEADLINE134: `Ông: ${invitation.groomParents[0]}<br>Bà: ${invitation.groomParents[1]}<br>`,
+    HEADLINE153: invitation.address,
+    HEADLINE155: invitation.events.brideFamily.family,
+    HEADLINE156: invitation.address,
+    HEADLINE161: `Ông: ${invitation.groomParents[0]}<br>Bà: ${invitation.groomParents[1]}<br>`,
+    HEADLINE163: `Ông: ${invitation.brideParents[0]}<br>Bà: ${invitation.brideParents[1]}<br>`,
+    HEADLINE173: `${invitation.events.brideFamily.time}, ${invitation.events.brideFamily.weekday}`,
+    HEADLINE174: '23',
+    HEADLINE175: 'tháng 01<br>',
+    HEADLINE176: 'năm 2027<br>',
+    HEADLINE177: `(Tức ngày ${invitation.events.brideFamily.lunar})<br>`,
+    HEADLINE178: `Lễ thành hôn ${invitation.events.brideFamily.family.toLowerCase()}<br>được tổ chức vào lúc<br>`,
+    HEADLINE164: `${invitation.events.groomFamily.time}, ${invitation.events.groomFamily.weekday}`,
+    HEADLINE165: '22',
+    HEADLINE166: 'tháng 01<br>',
+    HEADLINE167: 'năm 2027<br>',
+    HEADLINE168: `(Tức ngày ${invitation.events.groomFamily.lunar})<br>`,
+    HEADLINE152: `Tiệc cưới ${invitation.events.groomFamily.family.toLowerCase()}<br>được tổ chức vào lúc<br>`,
+    HEADLINE169: invitation.venue,
+    HEADLINE170: invitation.address,
+    HEADLINE179: invitation.venue,
+    HEADLINE180: invitation.address,
+    HEADLINE231: `${invitation.shortGroom} & ${invitation.shortBride}<br>Tên bố mẹ chú rể: ${invitation.groomParents.join(' & ')}<br>Tên bố mẹ cô dâu: ${invitation.brideParents.join(' & ')}<br>${invitation.venue}<br>${invitation.address}<br>Nhà trai: ${invitation.events.groomFamily.date}, ${invitation.events.groomFamily.time}<br>Nhà gái: ${invitation.events.brideFamily.date}, ${invitation.events.brideFamily.time}`,
+    HEADLINE235: `${invitation.shortBride} & ${invitation.shortGroom}<br>${invitation.venue}<br>${invitation.address}<br>${invitation.events.brideFamily.time}, Thứ Bảy, ngày ${invitation.events.brideFamily.date}`,
+    HEADLINE183: 'January',
+    HEADLINE81: `${invitation.events.timeline[0].time}<br>${invitation.events.timeline[0].label}`,
+    HEADLINE82: `${invitation.events.timeline[1].time}<br>${invitation.events.timeline[1].label}`,
+    HEADLINE226: 'NHÀ TRAI',
+    HEADLINE230: 'NHÀ GÁI',
+    HEADLINE39: invitation.invitationText,
+    HEADLINE95: `${invitation.brideFamilyNote}<br>${invitation.closingText}`,
+    HEADLINE228: `${invitation.events.timeline[2].time}<br>${invitation.events.timeline[2].label}`,
+    HEADLINE229: '',
+    HEADLINE35: invitation.shortGroom.toLowerCase(),
+    HEADLINE79: invitation.shortBride.toLowerCase(),
+  };
+  for (const [id, text] of Object.entries(headlineText)) html = replaceHeadline(html, id, text);
+
+  const calendarIds = [185, 186, 187, 188, 189, 190, 191, 199, 200, 201, 202, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 218, 219, 232, 233, 184, 217, 203, 204, 205]
+    .map(number => `HEADLINE${number}`)
+    .map(id => {
+      const match = page.html.match(new RegExp(`<div id="${id}"[^>]*>[\\s\\S]*?<p class="ladi-headline[^>]*>(\\d+)<br`));
+      return { id, oldDay: Number(match?.[1]) };
+    })
+    .filter(item => Number.isFinite(item.oldDay))
+    .sort((a, b) => a.oldDay - b.oldDay);
+  const calendarRows = [157.634, 192.63, 231.63, 267.634, 308.63];
+  const calendarCols = [37.9163, 90.4723, 143.027, 196.056, 248.612, 301.166, 353.722];
+  const calendarRules = ['#GROUP148{top:0px!important;left:0px!important;}'];
+  for (let day = 1; day <= calendarIds.length; day++) {
+    const date = new Date(2027, 0, day);
+    const column = (date.getDay() + 6) % 7;
+    const row = Math.floor((4 + day - 1) / 7);
+    const { id } = calendarIds[day - 1];
+    html = replaceHeadline(html, id, `${day}<br>`);
+    calendarRules.push(`#${id}{top:${calendarRows[row]}px!important;left:${calendarCols[column]}px!important;}`);
+  }
+  calendarRules.push('#IMAGE102{top:256.7px!important;left:293.768px!important;}#IMAGE103{top:256.7px!important;left:241.214px!important;}#GROUP146{display:none!important;}');
+  calendarRules.push('#BOX1 > .ladi-box,#BOX2 > .ladi-box,#BOX4 > .ladi-box,#BOX5 > .ladi-box,#BOX8 > .ladi-box,#BOX9 > .ladi-box,#BOX17 > .ladi-box{background-position:center 20%!important;}#GALLERY2 .ladi-gallery-view-item,#GALLERY2 .ladi-gallery-control-item{background-position:center 20%!important;}');
+  html = html.replace('</head>', `<style id="invitation-data-layout">${calendarRules.join('')}</style><style id="invitation-stable-viewport">html,body{max-width:100%;overflow-x:clip!important;overscroll-behavior-x:none}.ladi-wraper{overflow-x:clip!important}</style></head>`);
+  html = html
+    .replaceAll('Thuỳ Linh', invitation.bride)
+    .replaceAll('Đắc Long', invitation.groom)
+    .replaceAll('thành đạt', invitation.shortGroom.toLowerCase())
+    .replaceAll('minh hạ', invitation.shortBride.toLowerCase())
+    .replaceAll('27.12.2026', coverDate)
+    .replaceAll('Thuỳ Linh &amp; Đắc Long', `${invitation.bride} &amp; ${invitation.groom}`)
+    .replaceAll('Thuỳ Linh và Đắc Long', `${invitation.bride} và ${invitation.groom}`)
+    .replaceAll('Nhà hàng Ánh Tuyết', invitation.venue)
+    .replaceAll('Số 339, Đường Hai Bà Trưng, Phúc Yên, Phú Thọ', invitation.address)
+    .replaceAll('Địa chỉ: số 339, Đường Hai Bà Trưng, Phúc Yên, Phú Thọ', `Địa chỉ: ${invitation.address}`)
+    .replaceAll('Nguyễn Hoàng Điệp', invitation.brideParents[0])
+    .replaceAll('Nguyễn Thị Hiền', invitation.brideParents[1])
+    .replaceAll('Nguyễn Văn Chính', invitation.groomParents[0])
+    .replaceAll('Lê Thị Cảnh', invitation.groomParents[1])
+    .replaceAll('Lê Thị Hồng Khiên', invitation.groomParents[1])
+    .replaceAll('Nguyễn Phương Ngọc', invitation.brideParents[0])
+    .replaceAll('Phan Thị Phương Lan', invitation.brideParents[1])
+    .replaceAll('December', 'January');
+  const mapSearch = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${invitation.venue}, ${invitation.address}`)}`;
+  html = html.replace(/href="https:\/\/www\.google\.com\/maps\/[^\"]*"/g, `href="${mapSearch}"`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${invitation.shortBride} &amp; ${invitation.shortGroom} Wedding Day</title>`);
+  const runtimeAsset = manifest.find(asset => asset.url.includes('/ladipagev3.min.js') && asset.url.includes('1796007275600'));
+  const runtimeLocal = runtimeAsset ? urlMap.get(runtimeAsset.url) : '';
+  html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (tag, attributes, body) => {
+    const attrs = attributes.toLowerCase();
+    const scriptBody = body.trim();
+    if (attrs.includes('script_event_data') || attrs.includes('script_lazyload') || attrs.includes('script_ladipage_run')) return tag;
+    if (attrs.includes('application/json')) return tag;
+    if (attrs.includes('src=')) {
+      if (runtimeLocal && attrs.includes(runtimeLocal)) return tag;
+      return '';
+    }
+    if (scriptBody.includes('window.ladi_viewport')) return tag;
+    if (scriptBody.includes('musicList') || scriptBody.includes('new Audio(')) return '';
+    if (scriptBody.includes('WEDDING_ID') || scriptBody.includes('jmii-wishes')) return '';
+    if (scriptBody.includes('oncontextmenu') || scriptBody.includes('document.onkeydown')) return '';
+    return tag;
+  });
+  html = html.replace(/<link\b[^>]*rel=["']preload["'][^>]*as=["']script["'][^>]*>/gi, '');
+  html = html.replace(/<div id="music-toggle"([^>]*)>/, (_, attributes) => {
+    const safeAttributes = attributes
+      .replace(/\s+title="[^"]*"/i, '')
+      .replace(/\s+aria-disabled="[^"]*"/i, '');
+    return `<div id="music-toggle"${safeAttributes} title="Bật/tắt nhạc nền" aria-disabled="false" tabindex="0">`;
+  });
+  html = html.replace('</body>', `
+<button id="invitation-cover" type="button" aria-label="Mở thiệp cưới ${invitation.shortBride} và ${invitation.shortGroom}">
+  <span class="cover-frame">
+    <img src="${coverImageData}" alt="Thiệp mời, chạm để mở" />
+    <span class="cover-date">${coverDate}</span>
+  </span>
+</button>
+<style>
+  #invitation-cover { box-sizing: border-box; position: fixed; inset: 0; z-index: 2147483000; display: flex; justify-content: center; align-items: center; width: 100%; height: 100vh; height: 100dvh; padding: 0; border: 0; background: #f8f7f4; cursor: pointer; transition: opacity 700ms ease, visibility 700ms ease; }
+  #invitation-cover .cover-frame { position: relative; display: block; width: min(420px, 100vw, 54.4041dvh); aspect-ratio: 420 / 772; background: #f8f7f4 url('${coverImageData}') center / 100% 100% no-repeat; }
+  #invitation-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  #invitation-cover .cover-date { position: absolute; top: 73.8%; left: 50%; transform: translate(-50%, -50%); min-width: 160px; padding: 4px 5px; background: #f7f6f2; color: #68734d; font: 28px/1.2 Georgia, serif; letter-spacing: .01em; white-space: nowrap; }
+  #invitation-cover.is-opening { opacity: 0; visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) { #invitation-cover { transition-duration: 0ms; } }
+</style>
+<script>
+  (() => {
+    const cover = document.getElementById('invitation-cover');
+    const musicToggle = document.getElementById('music-toggle');
+    const music = new Audio('/assets/music/wedding-music.mp3');
+    music.loop = true;
+    music.preload = 'auto';
+    const setMusicState = playing => {
+      musicToggle.classList.toggle('playing', playing);
+      musicToggle.setAttribute('aria-pressed', String(playing));
+      musicToggle.setAttribute('aria-label', playing ? 'Tắt nhạc' : 'Bật nhạc');
+      document.getElementById('icon-on').style.display = playing ? 'block' : 'none';
+      document.getElementById('icon-off').style.display = playing ? 'none' : 'block';
+    };
+    const playMusic = () => music.play().then(() => setMusicState(true)).catch(() => setMusicState(false));
+    const toggleMusic = () => {
+      if (music.paused) playMusic();
+      else { music.pause(); setMusicState(false); }
+    };
+    musicToggle.addEventListener('click', toggleMusic);
+    musicToggle.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleMusic(); }
+    });
+    const open = () => {
+      playMusic();
+      cover.classList.add('is-opening');
+      window.setTimeout(() => cover.remove(), 750);
+    };
+    cover.addEventListener('click', open, { once: true });
+    cover.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); open(); }
+    });
+    document.addEventListener('submit', event => {
+      if (!event.target.matches('.ladi-form')) return;
+      event.preventDefault();
+      const notice = document.createElement('p');
+      notice.className = 'ladi-form-local-notice';
+      notice.textContent = 'Cảm ơn bạn đã xác nhận. Biểu mẫu này chưa kết nối dịch vụ gửi phản hồi.';
+      event.target.appendChild(notice);
+    });
+  })();
+</script>
+</body>`);
+
+  await fs.rm(path.join(publicDir, 'index.html'), { force: true });
+  await fs.writeFile(path.join(publicDir, 'invitation.html'), html);
+  await fs.writeFile(path.join(publicAssetsDir, 'asset-inventory.json'), JSON.stringify(inventory, null, 2));
+  await fs.writeFile(path.join(publicAssetsDir, 'image-replacements.json'), JSON.stringify(replacementInventory, null, 2));
+  const unresolvedAssets = [...new Set([...html.matchAll(/https:\/\/[^"' )]+/g)].map(match => match[0]))]
+    .filter(url => /ladicdn\.com|fonts\.(?:googleapis|gstatic)\.com/.test(url) && !urlMap.has(url));
+  await fs.writeFile(path.join(publicDir, 'unresolved-assets.json'), JSON.stringify(unresolvedAssets, null, 2));
+  console.log(JSON.stringify({ page: path.join(publicDir, 'invitation.html'), localAssets: inventory.length, unresolvedLocalAssetUrls: unresolvedAssets.length }, null, 2));
+}
+
+main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,0 +1,392 @@
+[
+  {
+    "file": "original-001.css",
+    "source": "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap",
+    "type": "text/css; charset=utf-8",
+    "bytes": 12108
+  },
+  {
+    "file": "original-002.js",
+    "source": "https://w.ladicdn.com/v5/source/ladipagev3.min.js?v=1795747635614",
+    "type": "text/javascript",
+    "bytes": 845805
+  },
+  {
+    "file": "original-003.otf",
+    "source": "https://w.ladicdn.com/6322a62f2dad980013bb5005/1ftv-vip-hastegi-20250323075635-ymzdv.otf",
+    "type": "font/otf",
+    "bytes": 86176
+  },
+  {
+    "file": "original-004.ttf",
+    "source": "https://w.ladicdn.com/6322a62f2dad980013bb5005/uvnhoatay1-20250703082157-fl9kv.ttf",
+    "type": "font/ttf",
+    "bytes": 67156
+  },
+  {
+    "file": "original-005.png",
+    "source": "https://w.ladicdn.com/s750x1000/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0033_1-20251010160355-v6bgi.png",
+    "type": "image/png",
+    "bytes": 592242
+  },
+  {
+    "file": "original-006.png",
+    "source": "https://w.ladicdn.com/s600x550/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0031_3-20251010171938-1el86.png",
+    "type": "image/png",
+    "bytes": 559262
+  },
+  {
+    "file": "original-007.png",
+    "source": "https://w.ladicdn.com/s400x400/6322a62f2dad980013bb5005/asset-1-20251010172550-2tcut.png",
+    "type": "image/png",
+    "bytes": 1393
+  },
+  {
+    "file": "original-008.png",
+    "source": "https://w.ladicdn.com/s650x400/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0032_2-20251010171938-dtm3r.png",
+    "type": "image/png",
+    "bytes": 18628
+  },
+  {
+    "file": "original-009.png",
+    "source": "https://w.ladicdn.com/s450x500/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0028_6-20251010171938-olp-t.png",
+    "type": "image/png",
+    "bytes": 115846
+  },
+  {
+    "file": "original-010.png",
+    "source": "https://w.ladicdn.com/s500x650/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0029_5-20251010171938-3wx4g.png",
+    "type": "image/png",
+    "bytes": 249690
+  },
+  {
+    "file": "original-011.png",
+    "source": "https://w.ladicdn.com/s400x400/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0030_4-20251010171938-qfleq.png",
+    "type": "image/png",
+    "bytes": 52603
+  },
+  {
+    "file": "original-012.woff2",
+    "source": "https://fonts.gstatic.com/s/opensans/v44/memvYaGs126MiZpBA-UvWbX2vVnXBbObj2OVTS-mu0SC55I.woff2",
+    "type": "font/woff2",
+    "bytes": 42964
+  },
+  {
+    "file": "original-013.js",
+    "source": "https://w.ladicdn.com/v5/source/ladipagev3.min.js?v=1796007275600",
+    "type": "text/javascript",
+    "bytes": 845805
+  },
+  {
+    "file": "original-014.ttf",
+    "source": "https://w.ladicdn.com/6322a62f2dad980013bb5005/lora-regular-20250728035828-eollg.ttf",
+    "type": "font/ttf",
+    "bytes": 133888
+  },
+  {
+    "file": "original-015.ttf",
+    "source": "https://w.ladicdn.com/6322a62f2dad980013bb5005/beyondperfection-regular-20251010154005-cnkil.ttf",
+    "type": "font/ttf",
+    "bytes": 339276
+  },
+  {
+    "file": "original-016.ttf",
+    "source": "https://w.ladicdn.com/6322a62f2dad980013bb5005/9slide03-iciel-fort-foundry-rift-regular-20240316103314-2vwzb.ttf",
+    "type": "font/ttf",
+    "bytes": 283056
+  },
+  {
+    "file": "original-017.woff2",
+    "source": "https://fonts.gstatic.com/s/opensans/v44/memvYaGs126MiZpBA-UvWbX2vVnXBbObj2OVTSGmu0SC55K5gw.woff2",
+    "type": "font/woff2",
+    "bytes": 30624
+  },
+  {
+    "file": "original-018.woff2",
+    "source": "https://fonts.gstatic.com/s/opensans/v44/memvYaGs126MiZpBA-UvWbX2vVnXBbObj2OVTSCmu0SC55K5gw.woff2",
+    "type": "font/woff2",
+    "bytes": 12960
+  },
+  {
+    "file": "original-019.png",
+    "source": "https://w.ladicdn.com/s750x950/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0033_1-20251010160355-v6bgi.png",
+    "type": "image/png",
+    "bytes": 592242
+  },
+  {
+    "file": "original-020.png",
+    "source": "https://w.ladicdn.com/s400x400/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0020_14-20251010160528-z-man.png",
+    "type": "image/png",
+    "bytes": 52603
+  },
+  {
+    "file": "original-021.png",
+    "source": "https://w.ladicdn.com/s650x400/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0027_7-20251010160529-7tq4r.png",
+    "type": "image/png",
+    "bytes": 14766
+  },
+  {
+    "file": "original-022.png",
+    "source": "https://w.ladicdn.com/s400x450/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0026_8-20251010160529-58dj0.png",
+    "type": "image/png",
+    "bytes": 73749
+  },
+  {
+    "file": "original-023.png",
+    "source": "https://w.ladicdn.com/s650x700/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0025_9-20251010160529-oa95t.png",
+    "type": "image/png",
+    "bytes": 336741
+  },
+  {
+    "file": "original-024.png",
+    "source": "https://w.ladicdn.com/s550x600/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0024_10-20251010160529-dfqbw.png",
+    "type": "image/png",
+    "bytes": 65408
+  },
+  {
+    "file": "original-025.jpg",
+    "source": "https://w.ladicdn.com/s500x500/6322a62f2dad980013bb5005/mo-phong-bi-duoi-20261123165924--vae6.jpg",
+    "type": "image/jpeg",
+    "bytes": 57635
+  },
+  {
+    "file": "original-026.jpg",
+    "source": "https://w.ladicdn.com/s500x500/6322a62f2dad980013bb5005/mo-phong-bi-tren-20261123165925-9akty.jpg",
+    "type": "image/jpeg",
+    "bytes": 88720
+  },
+  {
+    "file": "original-027.png",
+    "source": "https://w.ladicdn.com/s550x600/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0023_11-20251010160529-l3kgn.png",
+    "type": "image/png",
+    "bytes": 69174
+  },
+  {
+    "file": "original-028.png",
+    "source": "https://w.ladicdn.com/s400x400/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0022_12-20251010160528-phtge.png",
+    "type": "image/png",
+    "bytes": 57018
+  },
+  {
+    "file": "original-029.png",
+    "source": "https://w.ladicdn.com/s650x550/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0021_13-20251010160528-wcnlv.png",
+    "type": "image/png",
+    "bytes": 313032
+  },
+  {
+    "file": "original-030.png",
+    "source": "https://w.ladicdn.com/s450x550/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0017_17-20251010160529-gulgj.png",
+    "type": "image/png",
+    "bytes": 216871
+  },
+  {
+    "file": "original-031.png",
+    "source": "https://w.ladicdn.com/s450x600/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0019_15-20251010160529-kgwqz.png",
+    "type": "image/png",
+    "bytes": 233466
+  },
+  {
+    "file": "original-032.png",
+    "source": "https://w.ladicdn.com/s400x400/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0018_16-20251010160531-qmshd.png",
+    "type": "image/png",
+    "bytes": 28365
+  },
+  {
+    "file": "original-033.jpg",
+    "source": "https://w.ladicdn.com/s750x750/6322a62f2dad980013bb5005/duoi-phong-bi-20261123165859-olema.jpg",
+    "type": "image/jpeg",
+    "bytes": 232999
+  },
+  {
+    "file": "original-034.js",
+    "source": "https://w.ladicdn.com/v5/source/ladipage.formdata.min.js?v=1796007275600",
+    "type": "text/javascript",
+    "bytes": 175088
+  },
+  {
+    "file": "original-035.png",
+    "source": "https://w.ladicdn.com/s450x400/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0016_18-20251010162634-r9rqi.png",
+    "type": "image/png",
+    "bytes": 103958
+  },
+  {
+    "file": "original-036.png",
+    "source": "https://w.ladicdn.com/s450x400/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0015_19-20251010162634-ietkt.png",
+    "type": "image/png",
+    "bytes": 56912
+  },
+  {
+    "file": "original-037.png",
+    "source": "https://w.ladicdn.com/s350x350/6322a62f2dad980013bb5005/-20251010162901-d2ipp.png",
+    "type": "image/png",
+    "bytes": 2617
+  },
+  {
+    "file": "original-038.png",
+    "source": "https://w.ladicdn.com/s350x350/6322a62f2dad980013bb5005/thiep-linh-nguyen-element_0000s_0000_vector-smart-object-20250916165247-ly3tl.png",
+    "type": "image/png",
+    "bytes": 6195
+  },
+  {
+    "file": "original-039.jpg",
+    "source": "https://w.ladicdn.com/s750x950/6322a62f2dad980013bb5005/all-of-me-loves-all-of-you-20261123165857-y-mal.jpg",
+    "type": "image/jpeg",
+    "bytes": 174061
+  },
+  {
+    "file": "original-040.png",
+    "source": "https://w.ladicdn.com/s450x600/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0013_21-20251010163910-jjqab.png",
+    "type": "image/png",
+    "bytes": 183137
+  },
+  {
+    "file": "original-041.png",
+    "source": "https://w.ladicdn.com/s550x600/6322a62f2dad980013bb5005/thiep-phuong-anh-element_0015_rectangle-5-20250930175230-zqngc.png",
+    "type": "image/png",
+    "bytes": 47559
+  },
+  {
+    "file": "original-042.png",
+    "source": "https://w.ladicdn.com/s500x550/6322a62f2dad980013bb5005/screenshot_1795453488-20261123170213-4jvdt.png",
+    "type": "image/png",
+    "bytes": 294153
+  },
+  {
+    "file": "original-043.png",
+    "source": "https://w.ladicdn.com/s550x600/6322a62f2dad980013bb5005/thiep-phuong-anh-element_0014_rectangle-5-20250930175230-j01-r.png",
+    "type": "image/png",
+    "bytes": 47103
+  },
+  {
+    "file": "original-044.png",
+    "source": "https://w.ladicdn.com/s500x550/6322a62f2dad980013bb5005/screenshot_1795453471-20261123170214-shogr.png",
+    "type": "image/png",
+    "bytes": 320243
+  },
+  {
+    "file": "original-045.png",
+    "source": "https://w.ladicdn.com/s600x400/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0010_24-20251010163910-ff7iz.png",
+    "type": "image/png",
+    "bytes": 17146
+  },
+  {
+    "file": "original-046.png",
+    "source": "https://w.ladicdn.com/s450x450/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0012_22-20251010163910-utg6i.png",
+    "type": "image/png",
+    "bytes": 117351
+  },
+  {
+    "file": "original-047.png",
+    "source": "https://w.ladicdn.com/s450x550/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0011_23-20251010163910-afce_.png",
+    "type": "image/png",
+    "bytes": 182698
+  },
+  {
+    "file": "original-048.png",
+    "source": "https://w.ladicdn.com/s750x700/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0009_25-20251010165309-zhafr.png",
+    "type": "image/png",
+    "bytes": 698314
+  },
+  {
+    "file": "original-049.png",
+    "source": "https://w.ladicdn.com/s350x350/6322a62f2dad980013bb5005/png-clipart-computer-icons-arrow-miscellaneous-angle-20250323082200-ub0dm.png",
+    "type": "image/png",
+    "bytes": 27397
+  },
+  {
+    "file": "original-050.png",
+    "source": "https://w.ladicdn.com/s550x550/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0003_31-20251010170120-xdyii.png",
+    "type": "image/png",
+    "bytes": 902553
+  },
+  {
+    "file": "original-051.png",
+    "source": "https://w.ladicdn.com/s450x500/6322a62f2dad980013bb5005/thiep-thanh-dat-element_0002_32-20251010170122-ijn7k.png",
+    "type": "image/png",
+    "bytes": 213670
+  },
+  {
+    "file": "original-052.jpg",
+    "source": "https://w.ladicdn.com/s750x1050/6322a62f2dad980013bb5005/album-anh-chung-1-20261123165853-j1wxa.jpg",
+    "type": "image/jpeg",
+    "bytes": 159921
+  },
+  {
+    "file": "original-053.jpg",
+    "source": "https://w.ladicdn.com/s400x400/6322a62f2dad980013bb5005/album-anh-chung-1-20261123165853-j1wxa.jpg",
+    "type": "image/jpeg",
+    "bytes": 55372
+  },
+  {
+    "file": "original-054.jpg",
+    "source": "https://w.ladicdn.com/s400x400/6322a62f2dad980013bb5005/album-anh-chung-2-20261123165854-hrw1x.jpg",
+    "type": "image/jpeg",
+    "bytes": 43146
+  },
+  {
+    "file": "original-055.jpg",
+    "source": "https://w.ladicdn.com/s400x400/6322a62f2dad980013bb5005/album-anh-chung-3-20261123165854-u_mki.jpg",
+    "type": "image/jpeg",
+    "bytes": 55402
+  },
+  {
+    "file": "original-056.jpg",
+    "source": "https://w.ladicdn.com/s400x400/6322a62f2dad980013bb5005/album-anh-chung-4-20261123165855-iotfa.jpg",
+    "type": "image/jpeg",
+    "bytes": 48665
+  },
+  {
+    "file": "original-057.jpg",
+    "source": "https://w.ladicdn.com/s400x400/6322a62f2dad980013bb5005/album-anh-chung-5-20261123165856-4oslb.jpg",
+    "type": "image/jpeg",
+    "bytes": 41170
+  },
+  {
+    "file": "original-058.jpg",
+    "source": "https://w.ladicdn.com/s750x700/6322a62f2dad980013bb5005/anh-thank-you-cuoi-20261123165858-d7ved.jpg",
+    "type": "image/jpeg",
+    "bytes": 173579
+  },
+  {
+    "file": "original-059.png",
+    "source": "https://w.ladicdn.com/s350x350/6322a62f2dad980013bb5005/facebook-logo-facebook-icon-transparent-free-png-copy-20251206174405-djpt0.png",
+    "type": "image/png",
+    "bytes": 7887
+  },
+  {
+    "file": "original-060.png",
+    "source": "https://w.ladicdn.com/s350x350/6322a62f2dad980013bb5005/tiktok-copy-20251206174404-xir1x.png",
+    "type": "image/png",
+    "bytes": 10532
+  },
+  {
+    "file": "original-061.png",
+    "source": "https://w.ladicdn.com/s350x350/6322a62f2dad980013bb5005/logo-zalo-vector-7-copy-20251206174404-aufqv.png",
+    "type": "image/png",
+    "bytes": 39445
+  },
+  {
+    "file": "original-062.jpg",
+    "source": "https://w.ladicdn.com/s750x1050/6322a62f2dad980013bb5005/album-anh-chung-2-20261123165854-hrw1x.jpg",
+    "type": "image/jpeg",
+    "bytes": 124751
+  },
+  {
+    "file": "original-063.jpg",
+    "source": "https://w.ladicdn.com/s750x1050/6322a62f2dad980013bb5005/album-anh-chung-3-20261123165854-u_mki.jpg",
+    "type": "image/jpeg",
+    "bytes": 143426
+  },
+  {
+    "file": "original-064.jpg",
+    "source": "https://w.ladicdn.com/s750x1050/6322a62f2dad980013bb5005/album-anh-chung-4-20261123165855-iotfa.jpg",
+    "type": "image/jpeg",
+    "bytes": 157906
+  },
+  {
+    "file": "original-065.jpg",
+    "source": "https://w.ladicdn.com/s750x1050/6322a62f2dad980013bb5005/album-anh-chung-5-20261123165856-4oslb.jpg",
+    "type": "image/jpeg",
+    "bytes": 109302
+  }
+]
