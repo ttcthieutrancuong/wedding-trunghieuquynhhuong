@@ -261,6 +261,19 @@ async function main() {
 <script>
   (() => {
     const cover = document.getElementById('invitation-cover');
+    const galleryPhotos = ${JSON.stringify(allWeddingPhotos.map(file => `/assets/wedding-photos/${file}`))};
+    for (let index = galleryPhotos.length - 1; index > 0; index--) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [galleryPhotos[index], galleryPhotos[randomIndex]] = [galleryPhotos[randomIndex], galleryPhotos[index]];
+    }
+    galleryPhotos.forEach((src, index) => {
+      for (const selector of [
+        '#GALLERY2 .ladi-gallery-view-item[data-index="' + index + '"]',
+        '#GALLERY2 .ladi-gallery-control-item[data-index="' + index + '"]',
+      ]) {
+        document.querySelector(selector)?.style.setProperty('background-image', 'url("' + src + '")', 'important');
+      }
+    });
     const musicToggle = document.getElementById('music-toggle');
     const music = new Audio('/assets/music/wedding-music.mp3');
     music.loop = true;

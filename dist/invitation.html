@@ -507,6 +507,19 @@ Răng long đầu bạc , vẹn nghĩa phu thê nha .</div></div><div class="jmi
 <script>
   (() => {
     const cover = document.getElementById('invitation-cover');
+    const galleryPhotos = ["/assets/wedding-photos/HMC_5569.jpg","/assets/wedding-photos/HMC_5712.jpg","/assets/wedding-photos/HMC_5775.jpg","/assets/wedding-photos/HMC_5805.jpg","/assets/wedding-photos/HMC_6178.jpg","/assets/wedding-photos/HMC_6198.jpg","/assets/wedding-photos/HMC_6597.jpg","/assets/wedding-photos/HMC_6696.jpg","/assets/wedding-photos/HMC_6912.jpg","/assets/wedding-photos/HMC_6976.jpg","/assets/wedding-photos/HMC_7009.jpg","/assets/wedding-photos/HMC_7081.jpg","/assets/wedding-photos/HMC_7443.jpg","/assets/wedding-photos/HMC_7587.jpg","/assets/wedding-photos/HMC_8260.jpg","/assets/wedding-photos/HMC_8543.jpg","/assets/wedding-photos/HMC_8586.jpg","/assets/wedding-photos/HMC_8720.jpg","/assets/wedding-photos/HMC_8773.jpg","/assets/wedding-photos/HMC_8851.jpg","/assets/wedding-photos/HMC_8873.jpg","/assets/wedding-photos/HMC_8963.jpg","/assets/wedding-photos/HMC_9130.jpg","/assets/wedding-photos/HMC_9325.jpg","/assets/wedding-photos/HMC_9466.jpg"];
+    for (let index = galleryPhotos.length - 1; index > 0; index--) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [galleryPhotos[index], galleryPhotos[randomIndex]] = [galleryPhotos[randomIndex], galleryPhotos[index]];
+    }
+    galleryPhotos.forEach((src, index) => {
+      for (const selector of [
+        '#GALLERY2 .ladi-gallery-view-item[data-index="' + index + '"]',
+        '#GALLERY2 .ladi-gallery-control-item[data-index="' + index + '"]',
+      ]) {
+        document.querySelector(selector)?.style.setProperty('background-image', 'url("' + src + '")', 'important');
+      }
+    });
     const musicToggle = document.getElementById('music-toggle');
     const music = new Audio('/assets/music/wedding-music.mp3');
     music.loop = true;
