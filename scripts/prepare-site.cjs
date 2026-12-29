@@ -260,11 +260,62 @@ async function main() {
   #invitation-cover .cover-date { position: absolute; top: 73.8%; left: 50%; transform: translate(-50%, -50%); min-width: 160px; padding: 4px 5px; background: #f7f6f2; color: #68734d; font: 28px/1.2 Georgia, serif; letter-spacing: .01em; white-space: nowrap; }
   #invitation-cover.is-opening { opacity: 0; visibility: hidden; }
   @media (prefers-reduced-motion: reduce) { #invitation-cover { transition-duration: 0ms; } }
-  #wish-feed { position: fixed; left: 10px; bottom: 46px; z-index: 2147482000; width: min(300px, calc(100% - 70px)); max-height: 240px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 45%); mask-image: linear-gradient(to bottom, transparent 0, #000 45%); font-family: Arial, Helvetica, sans-serif; }
-  #wish-feed .wish { align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 7px 12px; border-radius: 14px; background: rgba(214, 140, 146, .62); color: #fff; font-size: 13px; line-height: 1.4; text-shadow: 0 1px 2px rgba(0,0,0,.18); word-break: break-word; will-change: transform, opacity; }
+  #wish-feed { position: fixed; left: 10px; bottom: 46px; z-index: 2147482000; width: min(300px, calc(100% - 70px)); max-height: 240px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 45%); mask-image: linear-gradient(to bottom, transparent 0, #000 45%); font-family: "TESQSSRUdVTEFSLlRURg", Georgia, serif; }
+  #wish-feed .wish { align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 7px 12px; border-radius: 14px; background: rgba(82, 97, 62, .72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); color: #fff; font-size: 13px; line-height: 1.4; text-shadow: 0 1px 2px rgba(0,0,0,.18); word-break: break-word; will-change: transform, opacity; }
   #wish-feed .wish b { font-weight: 700; }
+  #wish-feed { width: min(280px, calc(100% - 90px)); }
+  #wish-feed .wish.mine { background: rgba(58, 72, 42, .88); box-shadow: 0 0 0 1.5px rgba(248,247,244,.7); }
+  #wish-open { position: fixed; right: 12px; bottom: 92px; z-index: 2147482100; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: linear-gradient(145deg, #7a8c5c, #52613e); color: #fff; box-shadow: 0 6px 18px rgba(82, 97, 62, .45); cursor: pointer; transition: transform 200ms ease, box-shadow 200ms ease; -webkit-tap-highlight-color: transparent; }
+  #wish-open:active { transform: scale(.92); }
+  #wish-open svg { width: 24px; height: 24px; }
+  #wish-open::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(122, 140, 92, .7); animation: wish-pulse 2.4s ease-out infinite; }
+  @keyframes wish-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
+  #wish-modal { position: fixed; inset: 0; z-index: 2147482500; display: flex; align-items: flex-end; justify-content: center; visibility: hidden; pointer-events: none; font-family: "TESQSSRUdVTEFSLlRURg", Georgia, serif; transition: visibility 0s linear 350ms; }
+  #wish-modal.open { visibility: visible; pointer-events: auto; transition-delay: 0s; }
+  #wish-modal .backdrop { position: absolute; inset: 0; background: rgba(34, 42, 26, .5); opacity: 0; transition: opacity 350ms ease; }
+  #wish-modal.open .backdrop { opacity: 1; }
+  #wish-modal .sheet { position: relative; box-sizing: border-box; width: 100%; max-width: 420px; padding: 10px 20px 22px; border-radius: 22px 22px 0 0; background: #f8f7f4; color: #3f4a31; box-shadow: 0 -10px 40px rgba(0,0,0,.18); transform: translateY(105%); transition: transform 400ms cubic-bezier(.22, 1, .36, 1); }
+  #wish-modal.open .sheet { transform: translateY(0); }
+  #wish-modal .grab { width: 40px; height: 4px; margin: 0 auto 12px; border-radius: 4px; background: #d9d9c9; }
+  #wish-modal h2 { margin: 0 0 2px; font: 400 22px/1.3 "TESQSSRUdVTEFSLlRURg", Georgia, serif; letter-spacing: .06em; text-transform: uppercase; color: #52613e; text-align: center; }
+  #wish-modal .sub { margin: 0 0 14px; font-size: 13px; color: #77805f; text-align: center; }
+  #wish-modal .close { position: absolute; top: 12px; right: 14px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: #e8eadb; color: #52613e; font-size: 18px; line-height: 1; cursor: pointer; }
+  #wish-modal label { display: block; margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: #6f7b55; }
+  #wish-modal input, #wish-modal textarea { display: block; box-sizing: border-box; width: 100%; margin: 0 0 12px; padding: 11px 14px; border: 1.5px solid #d6dac4; border-radius: 12px; background: #fff; color: #3f4a31; font: 16px/1.4 "TESQSSRUdVTEFSLlRURg", Georgia, serif; outline: none; transition: border-color 200ms ease, box-shadow 200ms ease; }
+  #wish-modal textarea { min-height: 92px; resize: none; }
+  #wish-modal input:focus, #wish-modal textarea:focus { border-color: #7a8c5c; box-shadow: 0 0 0 3px rgba(122, 140, 92, .22); }
+  #wish-modal .invalid { border-color: #d0545f !important; animation: wish-shake 350ms ease; }
+  @keyframes wish-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  #wish-modal .row { display: flex; justify-content: space-between; align-items: center; margin: -6px 0 10px; font-size: 12px; color: #8f977a; }
+  #wish-modal .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+  #wish-modal .chip { padding: 6px 11px; border: 1px solid #d6dac4; border-radius: 999px; background: #fff; color: #52613e; font: 12.5px "TESQSSRUdVTEFSLlRURg", Georgia, serif; cursor: pointer; }
+  #wish-modal .chip:active { background: #e8eadb; }
+  #wish-modal .send { display: block; width: 100%; padding: 13px; border: 0; border-radius: 14px; background: linear-gradient(145deg, #7a8c5c, #52613e); color: #fff; font: 700 15px "TESQSSRUdVTEFSLlRURg", Georgia, serif; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; box-shadow: 0 6px 16px rgba(82, 97, 62, .35); transition: transform 150ms ease, opacity 150ms ease; }
+  #wish-modal .send:active { transform: scale(.98); }
+  #wish-modal .send:disabled { opacity: .6; }
+  #wish-toast { white-space: nowrap; position: fixed; left: 50%; top: 22px; z-index: 2147482600; padding: 10px 18px; border-radius: 999px; background: rgba(58, 72, 42, .94); color: #fff; font: 14px "TESQSSRUdVTEFSLlRURg", Georgia, serif; opacity: 0; transform: translate(-50%, -16px); pointer-events: none; transition: opacity 300ms ease, transform 300ms ease; }
+  #wish-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-reduced-motion: reduce) { #wish-open::after { animation: none; } #wish-modal .sheet, #wish-modal .backdrop { transition-duration: 0ms; } }
 </style>
 <div id="wish-feed" aria-live="polite" aria-label="Lời chúc từ khách mời"></div>
+<button id="wish-open" type="button" aria-label="Gửi lời chúc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></button>
+<div id="wish-modal" role="dialog" aria-modal="true" aria-labelledby="wish-title">
+  <div class="backdrop" data-close></div>
+  <form class="sheet" id="wish-form" novalidate autocomplete="off">
+    <div class="grab"></div>
+    <button class="close" type="button" aria-label="Đóng" data-close>&times;</button>
+    <h2 id="wish-title">Gửi lời chúc phúc</h2>
+    <p class="sub">Một lời chúc nhỏ, một niềm vui lớn cho ngày trọng đại</p>
+    <label for="wish-name">Tên của bạn</label>
+    <input id="wish-name" name="name" type="text" maxlength="30" placeholder="Ví dụ: Minh Anh" />
+    <label for="wish-message">Lời chúc</label>
+    <textarea id="wish-message" name="message" maxlength="200" placeholder="Chúc hai bạn trăm năm hạnh phúc..."></textarea>
+    <div class="row"><span id="wish-error" role="alert"></span><span id="wish-count">0/200</span></div>
+    <div class="chips" id="wish-chips"></div>
+    <button class="send" type="submit">Gửi lời chúc</button>
+  </form>
+</div>
+<div id="wish-toast" role="status"></div>
 <script>
   (() => {
     const cover = document.getElementById('invitation-cover');
@@ -324,10 +375,10 @@ async function main() {
       const fade = item.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-12px)' }], { duration: 500, easing: 'ease-in', fill: 'forwards' });
       fade.onfinish = done;
     };
-    const showWish = () => {
-      const wish = wishes[wishIndex++ % wishes.length];
+    const showWish = custom => {
+      const wish = custom || wishes[wishIndex++ % wishes.length];
       const item = document.createElement('div');
-      item.className = 'wish';
+      item.className = wish.mine ? 'wish mine' : 'wish';
       const name = document.createElement('b');
       name.textContent = wish.name;
       item.append(name, ': ' + wish.message);
@@ -342,6 +393,79 @@ async function main() {
       showWish();
       wishTimer = window.setInterval(() => { if (!document.hidden) showWish(); }, 3500);
     };
+    const wishOpen = document.getElementById('wish-open');
+    const modal = document.getElementById('wish-modal');
+    const form = document.getElementById('wish-form');
+    const nameInput = document.getElementById('wish-name');
+    const messageInput = document.getElementById('wish-message');
+    const countEl = document.getElementById('wish-count');
+    const errorEl = document.getElementById('wish-error');
+    const toast = document.getElementById('wish-toast');
+    const suggestions = ['Trăm năm hạnh phúc', 'Bạc đầu răng long', 'Sớm có tin vui nhé', 'Mãi yêu thương nhau'];
+    const mineKey = 'wedding-my-wishes';
+    const nameKey = 'wedding-guest-name';
+    try { JSON.parse(localStorage.getItem(mineKey) || '[]').forEach(wish => wishes.push(wish)); } catch (error) {}
+    try { nameInput.value = localStorage.getItem(nameKey) || ''; } catch (error) {}
+    const chips = document.getElementById('wish-chips');
+    suggestions.forEach(text => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.textContent = text;
+      chip.addEventListener('click', () => {
+        messageInput.value = text;
+        messageInput.dispatchEvent(new Event('input'));
+        messageInput.focus();
+      });
+      chips.appendChild(chip);
+    });
+    messageInput.addEventListener('input', () => {
+      countEl.textContent = messageInput.value.length + '/200';
+      messageInput.classList.remove('invalid');
+      errorEl.textContent = '';
+    });
+    nameInput.addEventListener('input', () => { nameInput.classList.remove('invalid'); errorEl.textContent = ''; });
+    const openModal = () => { modal.classList.add('open'); window.setTimeout(() => (nameInput.value ? messageInput : nameInput).focus({ preventScroll: true }), 400); };
+    const closeModal = () => modal.classList.remove('open');
+    wishOpen.addEventListener('click', openModal);
+    modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
+    let toastTimer = 0;
+    const showToast = text => {
+      toast.textContent = text;
+      toast.classList.add('show');
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2600);
+    };
+    const invalidate = (input, text) => {
+      errorEl.textContent = text;
+      errorEl.style.color = '#c4414d';
+      input.classList.remove('invalid');
+      void input.offsetWidth;
+      input.classList.add('invalid');
+      input.focus();
+    };
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = nameInput.value.trim();
+      const message = messageInput.value.trim();
+      if (!name) return invalidate(nameInput, 'Vui lòng nhập tên của bạn');
+      if (message.length < 3) return invalidate(messageInput, 'Lời chúc hơi ngắn, thêm chút nữa nhé');
+      const wish = { name, message, mine: true };
+      wishes.push(wish);
+      try {
+        const saved = JSON.parse(localStorage.getItem(mineKey) || '[]');
+        saved.push(wish);
+        localStorage.setItem(mineKey, JSON.stringify(saved.slice(-20)));
+        localStorage.setItem(nameKey, name);
+      } catch (error) {}
+      closeModal();
+      messageInput.value = '';
+      countEl.textContent = '0/200';
+      startWishes();
+      window.setTimeout(() => showWish(wish), 450);
+      showToast('Cảm ơn ' + name + ' đã gửi lời chúc');
+    });
     const open = () => {
       startWishes();
       playMusic();
