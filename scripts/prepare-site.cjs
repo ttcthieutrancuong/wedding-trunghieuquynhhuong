@@ -222,6 +222,44 @@ async function main() {
   const mapSearch = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${invitation.venue}, ${invitation.address}`)}`;
   html = html.replace(/href="https:\/\/www\.google\.com\/maps\/[^\"]*"/g, `href="${mapSearch}"`);
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${invitation.shortBride} &amp; ${invitation.shortGroom} Wedding Day</title>`);
+  const rsvpSection = `
+<div id="rsvp-section" class="ladi-section">
+<style>
+  #rsvp-section { box-sizing: border-box; width: 100%; margin-top: -40px; position: relative; z-index: 1; padding: 56px 24px 72px; background: #f8f7f4 url('/assets/original-005.png') center / cover; color: #52613e; text-align: center; font-family: "TESQSSRUdVTEFSLlRURg", Georgia, serif; overflow: hidden; }
+  #rsvp-section .rs-inner { max-width: 372px; margin: 0 auto; opacity: 0; transform: translateY(24px); transition: opacity 800ms ease, transform 800ms cubic-bezier(.22, 1, .36, 1); }
+  #rsvp-section.in .rs-inner { opacity: 1; transform: none; }
+  #rsvp-section .rs-kicker { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 4px; font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: #77805f; }
+  #rsvp-section h2 { margin: 4px 0 18px; font: 400 46px/1.25 "QkVZTEUEVSRkVDVElPTiSRUdVTEFSLlRURg", "TESQSSRUdVTEFSLlRURg", Georgia, serif; color: #52613e; }
+  #rsvp-section .rs-lead { margin: 0 auto 28px; max-width: 310px; font-size: 14px; line-height: 1.75; color: #66704e; }
+  #rsvp-section .rs-events { display: flex; gap: 12px; margin: 0 0 32px; }
+  #rsvp-section .rs-card { flex: 1; padding: 16px 8px 14px; border: 1px solid #c9cfb2; border-radius: 14px; background: rgba(255, 255, 255, .6); }
+  #rsvp-section .rs-card b { display: block; margin-bottom: 6px; font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: #77805f; font-weight: 400; }
+  #rsvp-section .rs-card span { display: block; font-size: 22px; line-height: 1.2; color: #52613e; }
+  #rsvp-section .rs-card small { display: block; margin-top: 4px; font-size: 12.5px; color: #66704e; }
+  #rsvp-section .rs-kicker::before, #rsvp-section .rs-kicker::after { content: ''; width: 28px; height: 1px; background: #b9c09f; }
+  #rsvp-cta { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-width: 240px; min-height: 54px; padding: 0 28px; border: 0; border-radius: 999px; background: linear-gradient(145deg, #7a8c5c, #52613e); color: #fff; font: 700 14px "TESQSSRUdVTEFSLlRURg", Georgia, serif; letter-spacing: .12em; text-transform: uppercase; cursor: pointer; box-shadow: 0 10px 24px rgba(82, 97, 62, .35); transition: transform 180ms ease, box-shadow 180ms ease; -webkit-tap-highlight-color: transparent; }
+  #rsvp-cta:active { transform: scale(.97); }
+  #rsvp-cta svg { width: 22px; height: 22px; flex: none; }
+  #rsvp-status { display: none; margin: 18px auto 0; padding: 8px 16px; width: fit-content; border-radius: 999px; background: #e8eadb; font-size: 13.5px; color: #52613e; }
+  #rsvp-status.show { display: block; }
+  @media (prefers-reduced-motion: reduce) { #rsvp-section .rs-inner { transition: none; opacity: 1; transform: none; } }
+</style>
+<div class="rs-inner">
+  <p class="rs-kicker">Rsvp</p>
+  <h2>Xác nhận<br>tham dự</h2>
+  <p class="rs-lead">Sự hiện diện của bạn là niềm vinh hạnh của gia đình chúng tôi. Hãy cho chúng tôi biết bạn có thể đến để chuẩn bị chu đáo nhất.</p>
+  <div class="rs-events">
+    <div class="rs-card"><b>Nhà gái</b><span>${invitation.events.brideFamily.date.slice(0, 5)}</span><small>${invitation.events.brideFamily.time} · ${invitation.events.brideFamily.weekday}</small></div>
+    <div class="rs-card"><b>Nhà trai</b><span>${invitation.events.groomFamily.date.slice(0, 5)}</span><small>${invitation.events.groomFamily.time} · ${invitation.events.groomFamily.weekday}</small></div>
+  </div>
+  <button id="rsvp-cta" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2.2 2.2L15.5 13"/></svg><span>Xác nhận tham dự</span></button>
+  <p id="rsvp-status" role="status"></p>
+</div>
+</div>`;
+  html = html.replace('<div id="SECTION12"', () => `${rsvpSection}<div id="SECTION12"`);
+  const [eventDay, eventMonth, eventYear] = invitation.events.brideFamily.date.split('/');
+  const countdownEnd = new Date(`${eventYear}-${eventMonth}-${eventDay}T${invitation.events.brideFamily.time}:00+07:00`).getTime();
+  html = html.replaceAll('1798347600000', String(countdownEnd));
   const runtimeAsset = manifest.find(asset => asset.url.includes('/ladipagev3.min.js') && asset.url.includes('1796007275600'));
   const runtimeLocal = runtimeAsset ? urlMap.get(runtimeAsset.url) : '';
   html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (tag, attributes, body) => {
@@ -263,13 +301,8 @@ async function main() {
   #wish-feed { position: fixed; left: 10px; bottom: 46px; z-index: 2147482000; width: min(300px, calc(100% - 70px)); max-height: 240px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 45%); mask-image: linear-gradient(to bottom, transparent 0, #000 45%); font-family: "TESQSSRUdVTEFSLlRURg", Georgia, serif; }
   #wish-feed .wish { align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 7px 12px; border-radius: 14px; background: rgba(82, 97, 62, .72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); color: #fff; font-size: 13px; line-height: 1.4; text-shadow: 0 1px 2px rgba(0,0,0,.18); word-break: break-word; will-change: transform, opacity; }
   #wish-feed .wish b { font-weight: 700; }
-  #wish-feed { width: min(280px, calc(100% - 90px)); }
+  #wish-feed { width: min(240px, calc(100% - 180px)); }
   #wish-feed .wish.mine { background: rgba(58, 72, 42, .88); box-shadow: 0 0 0 1.5px rgba(248,247,244,.7); }
-  #wish-open { position: fixed; right: 12px; bottom: 92px; z-index: 2147482100; display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: linear-gradient(145deg, #7a8c5c, #52613e); color: #fff; box-shadow: 0 6px 18px rgba(82, 97, 62, .45); cursor: pointer; transition: transform 200ms ease, box-shadow 200ms ease; -webkit-tap-highlight-color: transparent; }
-  #wish-open:active { transform: scale(.92); }
-  #wish-open svg { width: 24px; height: 24px; }
-  #wish-open::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(122, 140, 92, .7); animation: wish-pulse 2.4s ease-out infinite; }
-  @keyframes wish-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.6); opacity: 0; } }
   #wish-modal { position: fixed; inset: 0; z-index: 2147482500; display: flex; align-items: flex-end; justify-content: center; visibility: hidden; pointer-events: none; font-family: "TESQSSRUdVTEFSLlRURg", Georgia, serif; transition: visibility 0s linear 350ms; }
   #wish-modal.open { visibility: visible; pointer-events: auto; transition-delay: 0s; }
   #wish-modal .backdrop { position: absolute; inset: 0; background: rgba(34, 42, 26, .5); opacity: 0; transition: opacity 350ms ease; }
@@ -293,29 +326,106 @@ async function main() {
   #wish-modal .send { display: block; width: 100%; padding: 13px; border: 0; border-radius: 14px; background: linear-gradient(145deg, #7a8c5c, #52613e); color: #fff; font: 700 15px "TESQSSRUdVTEFSLlRURg", Georgia, serif; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; box-shadow: 0 6px 16px rgba(82, 97, 62, .35); transition: transform 150ms ease, opacity 150ms ease; }
   #wish-modal .send:active { transform: scale(.98); }
   #wish-modal .send:disabled { opacity: .6; }
-  #wish-toast { white-space: nowrap; position: fixed; left: 50%; top: 22px; z-index: 2147482600; padding: 10px 18px; border-radius: 999px; background: rgba(58, 72, 42, .94); color: #fff; font: 14px "TESQSSRUdVTEFSLlRURg", Georgia, serif; opacity: 0; transform: translate(-50%, -16px); pointer-events: none; transition: opacity 300ms ease, transform 300ms ease; }
-  #wish-toast.show { opacity: 1; transform: translate(-50%, 0); }
-  @media (prefers-reduced-motion: reduce) { #wish-open::after { animation: none; } #wish-modal .sheet, #wish-modal .backdrop { transition-duration: 0ms; } }
+  .fab { position: fixed; right: 20px; z-index: 2147482100; display: flex; align-items: center; height: 56px; padding: 0 0 0 16px; border: 0; border-radius: 28px; font: 12.5px/1.25 "TESQSSRUdVTEFSLlRURg", Georgia, serif; text-align: right; cursor: pointer; box-shadow: 0 6px 18px rgba(82, 97, 62, .28); transition: transform 200ms ease, background 300ms ease; -webkit-tap-highlight-color: transparent; }
+  .fab:active { transform: scale(.95); }
+  .fab .lbl { padding-right: 10px; }
+  .fab .ic { position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: 56px; height: 56px; border-radius: 50%; }
+  .fab .ic svg { width: 26px; height: 26px; }
+  #wish-open { bottom: 88px; background: rgba(248, 247, 244, .96); color: #52613e; }
+  #wish-open .ic { background: #e8eadb; }
+  @keyframes wish-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.55); opacity: 0; } }
+  #wish-modal .sheet { max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 46px; }
+  #wish-modal .pane { animation: wish-pane 300ms ease both; }
+  @keyframes wish-pane { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  #wish-modal .close { width: 36px; height: 36px; top: 10px; right: 12px; }
+  #wish-modal .opt, #wish-modal .tab { min-height: 44px; }
+  #wish-modal .chip { min-height: 36px; }
+  #wish-modal .tabs { display: flex; gap: 4px; margin: 0 0 16px; padding: 4px; border-radius: 14px; background: #e8eadb; }
+  #wish-modal .tab { flex: 1; padding: 9px 6px; border: 0; border-radius: 10px; background: transparent; color: #6f7b55; font: 13.5px "TESQSSRUdVTEFSLlRURg", Georgia, serif; cursor: pointer; transition: background 250ms ease, color 250ms ease, box-shadow 250ms ease; }
+  #wish-modal .tab[aria-selected="true"] { background: #fff; color: #52613e; font-weight: 700; box-shadow: 0 2px 8px rgba(82, 97, 62, .15); }
+  #wish-modal .opts { display: flex; gap: 8px; margin: 0 0 14px; }
+  #wish-modal .opt { position: relative; flex: 1; padding: 11px 8px; border: 1.5px solid #d6dac4; border-radius: 12px; background: #fff; color: #52613e; font: 14px/1.35 "TESQSSRUdVTEFSLlRURg", Georgia, serif; text-align: center; cursor: pointer; transition: border-color 200ms ease, background 200ms ease, color 200ms ease, transform 150ms ease; }
+  #wish-modal .opt:active { transform: scale(.97); }
+  #wish-modal .opt[aria-pressed="true"] { border-color: #52613e; background: #52613e; color: #fff; }
+  #wish-modal .opts.invalid { animation: wish-shake 350ms ease; }
+  #wish-modal .opts.invalid .opt { border-color: #d0545f; }
+  #wish-modal .stepper { display: flex; align-items: center; justify-content: space-between; margin: 0 0 14px; padding: 6px 8px 6px 14px; border: 1.5px solid #d6dac4; border-radius: 12px; background: #fff; font-size: 15px; }
+  #wish-modal .stepper .ctl { display: flex; align-items: center; gap: 4px; }
+  #wish-modal .stepper button { width: 34px; height: 34px; border: 0; border-radius: 50%; background: #e8eadb; color: #52613e; font-size: 20px; line-height: 1; cursor: pointer; }
+  #wish-modal .stepper button:active { background: #d6dac4; }
+  #wish-modal .stepper output { min-width: 34px; text-align: center; font-weight: 700; color: #3f4a31; }
+  #wish-modal #rsvp-extra { overflow: hidden; max-height: 200px; opacity: 1; transition: max-height 350ms ease, opacity 250ms ease; }
+  #wish-modal #rsvp-extra.hidden { max-height: 0; opacity: 0; }
+  #wish-modal .err { display: block; min-height: 16px; margin: -6px 0 8px; font-size: 12px; color: #c4414d; }
+  #wish-modal .done { display: none; padding: 6px 0 4px; text-align: center; }
+  #wish-modal .sheet.sent .pane, #wish-modal .sheet.sent .tabs { display: none; }
+  #wish-modal .sheet[data-tab="rsvp"] #wish-form, #wish-modal .sheet[data-tab="wish"] #rsvp-form { display: none; }
+  #wish-modal .sheet.sent .done { display: block; }
+  #wish-modal .sheet.sent h2, #wish-modal .sheet.sent .sub { display: none; }
+  #wish-modal .tick { display: block; width: 76px; height: 76px; margin: 8px auto 14px; }
+  #wish-modal .tick circle { fill: #eef0e3; stroke: #52613e; stroke-width: 2.5; stroke-dasharray: 176; stroke-dashoffset: 176; }
+  #wish-modal .tick path { fill: none; stroke: #52613e; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 40; stroke-dashoffset: 40; }
+  #wish-modal .sheet.sent .tick circle { animation: wish-draw 600ms ease-out 100ms forwards; }
+  #wish-modal .sheet.sent .tick path { animation: wish-draw 400ms ease-out 600ms forwards; }
+  @keyframes wish-draw { to { stroke-dashoffset: 0; } }
+  #wish-modal .done h3 { margin: 0 0 6px; font: 400 22px/1.3 "TESQSSRUdVTEFSLlRURg", Georgia, serif; letter-spacing: .06em; text-transform: uppercase; color: #52613e; }
+  #wish-modal .done p { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: #6f7b55; }
+  #wish-modal .quote { margin: 0 0 18px; padding: 12px 16px; border-left: 3px solid #7a8c5c; border-radius: 4px 12px 12px 4px; background: #eef0e3; color: #3f4a31; font-size: 14px; line-height: 1.5; text-align: left; word-break: break-word; }
+  #wish-modal .quote b { display: block; margin-bottom: 2px; font-size: 12px; letter-spacing: .05em; text-transform: uppercase; color: #6f7b55; }
+  #wish-modal .again { display: block; width: 100%; margin-top: 10px; padding: 11px; border: 1.5px solid #c9cfb2; border-radius: 14px; background: transparent; color: #52613e; font: 14px "TESQSSRUdVTEFSLlRURg", Georgia, serif; cursor: pointer; }
+  #wish-modal .again[hidden] { display: none; }
+  #wish-modal .again:active { background: #e8eadb; }
+  @media (prefers-reduced-motion: reduce) { #wish-modal .tick circle, #wish-modal .tick path { animation-duration: 0ms !important; animation-delay: 0ms !important; } }
+  @media (prefers-reduced-motion: reduce) { .fab .ic::after { animation: none; } #wish-modal .sheet, #wish-modal .backdrop { transition-duration: 0ms; } }
 </style>
 <div id="wish-feed" aria-live="polite" aria-label="Lời chúc từ khách mời"></div>
-<button id="wish-open" type="button" aria-label="Gửi lời chúc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></button>
+<button id="wish-open" class="fab" type="button" aria-haspopup="dialog"><span class="lbl">Gửi lời<br>chúc</span><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg></span></button>
 <div id="wish-modal" role="dialog" aria-modal="true" aria-labelledby="wish-title">
   <div class="backdrop" data-close></div>
-  <form class="sheet" id="wish-form" novalidate autocomplete="off">
+  <div class="sheet" id="wish-sheet" data-tab="rsvp">
     <div class="grab"></div>
     <button class="close" type="button" aria-label="Đóng" data-close>&times;</button>
-    <h2 id="wish-title">Gửi lời chúc phúc</h2>
-    <p class="sub">Một lời chúc nhỏ, một niềm vui lớn cho ngày trọng đại</p>
-    <label for="wish-name">Tên của bạn</label>
-    <input id="wish-name" name="name" type="text" maxlength="30" placeholder="Ví dụ: Minh Anh" />
-    <label for="wish-message">Lời chúc</label>
-    <textarea id="wish-message" name="message" maxlength="200" placeholder="Chúc hai bạn trăm năm hạnh phúc..."></textarea>
-    <div class="row"><span id="wish-error" role="alert"></span><span id="wish-count">0/200</span></div>
-    <div class="chips" id="wish-chips"></div>
-    <button class="send" type="submit">Gửi lời chúc</button>
-  </form>
+    <h2 id="wish-title">Xác nhận tham dự</h2>
+    <p class="sub" id="wish-sub">Sự hiện diện của bạn là niềm vinh hạnh của gia đình</p>
+    <form class="pane" id="rsvp-form" novalidate autocomplete="off">
+      <label for="rsvp-name">Tên của bạn</label>
+      <input id="rsvp-name" type="text" maxlength="30" placeholder="Ví dụ: Minh Anh" />
+      <label>Bạn sẽ đến chứ?</label>
+      <div class="opts" data-group="attend">
+        <button class="opt" type="button" data-value="yes" aria-pressed="false">Tôi chắc chắn sẽ đến</button>
+        <button class="opt" type="button" data-value="no" aria-pressed="false">Xin lỗi, tôi bận rồi</button>
+      </div>
+      <div id="rsvp-extra">
+        <label>Bạn là khách mời của ai?</label>
+        <div class="opts" data-group="side">
+          <button class="opt" type="button" data-value="bride" aria-pressed="false">Cô Dâu</button>
+          <button class="opt" type="button" data-value="groom" aria-pressed="false">Chú Rể</button>
+        </div>
+        <label>Số lượng tham dự</label>
+        <div class="stepper"><span>Tính cả bạn</span><span class="ctl"><button type="button" id="rsvp-minus" aria-label="Giảm">&minus;</button><output id="rsvp-count">1</output><button type="button" id="rsvp-plus" aria-label="Tăng">+</button></span></div>
+      </div>
+      <span class="err" id="rsvp-error" role="alert"></span>
+      <button class="send" type="submit" id="rsvp-submit">Xác nhận tham dự</button>
+    </form>
+    <form class="pane" id="wish-form" novalidate autocomplete="off">
+      <label for="wish-name">Tên của bạn</label>
+      <input id="wish-name" name="name" type="text" maxlength="30" placeholder="Ví dụ: Minh Anh" />
+      <label for="wish-message">Lời chúc</label>
+      <textarea id="wish-message" name="message" maxlength="200" placeholder="Chúc hai bạn trăm năm hạnh phúc..."></textarea>
+      <div class="row"><span id="wish-error" role="alert"></span><span id="wish-count">0/200</span></div>
+      <div class="chips" id="wish-chips"></div>
+      <button class="send" type="submit">Gửi lời chúc</button>
+    </form>
+    <div class="done" role="status" aria-live="polite">
+      <svg class="tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M20 33l8 8 16-17"/></svg>
+      <h3 id="done-title">Cảm ơn bạn!</h3>
+      <p id="wish-thanks"></p>
+      <div class="quote"><b id="wish-quote-name"></b><span id="wish-quote-text"></span></div>
+      <button class="send" type="button" data-close>Đóng</button>
+      <button class="again" type="button" id="wish-again">Gửi thêm lời chúc</button>
+    </div>
+  </div>
 </div>
-<div id="wish-toast" role="status"></div>
 <script>
   (() => {
     const cover = document.getElementById('invitation-cover');
@@ -376,7 +486,13 @@ async function main() {
       fade.onfinish = done;
     };
     const showWish = custom => {
-      const wish = custom || wishes[wishIndex++ % wishes.length];
+      let wish = custom;
+      for (let tries = 0; !wish && tries < wishes.length; tries++) {
+        const next = wishes[wishIndex++ % wishes.length];
+        if (!next.shownAt || Date.now() - next.shownAt > 20000) wish = next;
+      }
+      if (!wish) return;
+      wish.shownAt = Date.now();
       const item = document.createElement('div');
       item.className = wish.mine ? 'wish mine' : 'wish';
       const name = document.createElement('b');
@@ -394,13 +510,20 @@ async function main() {
       wishTimer = window.setInterval(() => { if (!document.hidden) showWish(); }, 3500);
     };
     const wishOpen = document.getElementById('wish-open');
+    const rsvpOpen = document.getElementById('rsvp-cta');
+    let lastOpener = null;
     const modal = document.getElementById('wish-modal');
     const form = document.getElementById('wish-form');
+    const rsvpForm = document.getElementById('rsvp-form');
     const nameInput = document.getElementById('wish-name');
     const messageInput = document.getElementById('wish-message');
     const countEl = document.getElementById('wish-count');
     const errorEl = document.getElementById('wish-error');
-    const toast = document.getElementById('wish-toast');
+    const sheet = document.getElementById('wish-sheet');
+    const rsvpKey = 'wedding-rsvp';
+    const eventInfo = ${JSON.stringify({ bride: invitation.events.brideFamily, groom: invitation.events.groomFamily, venue: invitation.venue, address: invitation.address })};
+    const thanksEl = document.getElementById('wish-thanks');
+    let pendingWish = null;
     const suggestions = ['Trăm năm hạnh phúc', 'Bạc đầu răng long', 'Sớm có tin vui nhé', 'Mãi yêu thương nhau'];
     const mineKey = 'wedding-my-wishes';
     const nameKey = 'wedding-guest-name';
@@ -425,18 +548,89 @@ async function main() {
       errorEl.textContent = '';
     });
     nameInput.addEventListener('input', () => { nameInput.classList.remove('invalid'); errorEl.textContent = ''; });
-    const openModal = () => { modal.classList.add('open'); window.setTimeout(() => (nameInput.value ? messageInput : nameInput).focus({ preventScroll: true }), 400); };
-    const closeModal = () => modal.classList.remove('open');
-    wishOpen.addEventListener('click', openModal);
+
+    const titles = { rsvp: ['Xác nhận tham dự', 'Sự hiện diện của bạn là niềm vinh hạnh của gia đình'], wish: ['Gửi lời chúc phúc', 'Một lời chúc nhỏ, một niềm vui lớn cho ngày trọng đại'] };
+    const rsvpName = document.getElementById('rsvp-name');
+    const rsvpExtra = document.getElementById('rsvp-extra');
+    const rsvpCount = document.getElementById('rsvp-count');
+    const rsvpError = document.getElementById('rsvp-error');
+    const rsvpSubmit = document.getElementById('rsvp-submit');
+    const doneTitle = document.getElementById('done-title');
+    const againBtn = document.getElementById('wish-again');
+    const rsvpState = { attend: '', side: '', count: 1 };
+    let doneMode = 'wish';
+    const setTab = tab => {
+      sheet.dataset.tab = tab;
+      document.getElementById('wish-title').textContent = titles[tab][0];
+      document.getElementById('wish-sub').textContent = titles[tab][1];
+    };
+    const renderRsvp = () => {
+      rsvpForm.querySelectorAll('.opts').forEach(group => {
+        group.querySelectorAll('.opt').forEach(btn => btn.setAttribute('aria-pressed', String(rsvpState[group.dataset.group] === btn.dataset.value)));
+      });
+      rsvpExtra.classList.toggle('hidden', rsvpState.attend === 'no');
+      rsvpCount.textContent = String(rsvpState.count);
+    };
+    rsvpForm.querySelectorAll('.opt').forEach(btn => btn.addEventListener('click', () => {
+      rsvpState[btn.parentElement.dataset.group] = btn.dataset.value;
+      btn.parentElement.classList.remove('invalid');
+      rsvpError.textContent = '';
+      renderRsvp();
+    }));
+    document.getElementById('rsvp-minus').addEventListener('click', () => { rsvpState.count = Math.max(1, rsvpState.count - 1); renderRsvp(); });
+    document.getElementById('rsvp-plus').addEventListener('click', () => { rsvpState.count = Math.min(10, rsvpState.count + 1); renderRsvp(); });
+    rsvpName.addEventListener('input', () => { rsvpName.classList.remove('invalid'); rsvpError.textContent = ''; });
+    let savedRsvp = null;
+    try { savedRsvp = JSON.parse(localStorage.getItem(rsvpKey) || 'null'); } catch (error) {}
+    if (savedRsvp) {
+      Object.assign(rsvpState, { attend: savedRsvp.attend, side: savedRsvp.side, count: savedRsvp.count || 1 });
+      rsvpName.value = savedRsvp.name || rsvpName.value;
+      rsvpSubmit.textContent = 'Cập nhật xác nhận';
+    }
+    try { if (!rsvpName.value) rsvpName.value = localStorage.getItem(nameKey) || ''; } catch (error) {}
+    renderRsvp();
+    const rsvpSection = document.getElementById('rsvp-section');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => { if (entries.some(e => e.isIntersecting)) { rsvpSection.classList.add('in'); io.disconnect(); } }, { threshold: 0.2 });
+      io.observe(rsvpSection);
+    } else rsvpSection.classList.add('in');
+    const markRsvpDone = () => {
+      if (!savedRsvp) return;
+      const status = document.getElementById('rsvp-status');
+      const text = savedRsvp.attend === 'yes' ? 'Bạn đã xác nhận tham dự · ' + savedRsvp.count + ' người' : 'Bạn đã báo không thể tham dự';
+      status.textContent = '✓ ' + text;
+      status.classList.add('show');
+      rsvpOpen.querySelector('span').textContent = 'Chỉnh sửa xác nhận';
+    };
+    if (savedRsvp) markRsvpDone();
+    const openModal = tab => {
+      lastOpener = tab === 'wish' ? wishOpen : rsvpOpen;
+      setTab(tab);
+      sheet.scrollTop = 0;
+      modal.classList.add('open');
+      document.documentElement.style.overflow = 'hidden';
+      window.setTimeout(() => sheet.querySelector('.close').focus({ preventScroll: true }), 50);
+    };
+    const closeModal = () => {
+      modal.classList.remove('open');
+      document.documentElement.style.overflow = '';
+      if (lastOpener) lastOpener.focus({ preventScroll: true });
+      if (pendingWish) {
+        const wish = pendingWish;
+        pendingWish = null;
+        window.setTimeout(() => showWish(wish), 450);
+      }
+      window.setTimeout(() => { if (!modal.classList.contains('open')) sheet.classList.remove('sent'); }, 450);
+    };
+    wishOpen.addEventListener('click', () => openModal('wish'));
+    rsvpOpen.addEventListener('click', () => openModal('rsvp'));
+    againBtn.addEventListener('click', () => {
+      if (pendingWish) { const wish = pendingWish; pendingWish = null; showWish(wish); }
+      sheet.classList.remove('sent');
+      if (doneMode === 'rsvp') { setTab('wish'); if (!nameInput.value) nameInput.value = rsvpName.value; messageInput.focus({ preventScroll: true }); }
+    });
     modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
     document.addEventListener('keydown', event => { if (event.key === 'Escape') closeModal(); });
-    let toastTimer = 0;
-    const showToast = text => {
-      toast.textContent = text;
-      toast.classList.add('show');
-      window.clearTimeout(toastTimer);
-      toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2600);
-    };
     const invalidate = (input, text) => {
       errorEl.textContent = text;
       errorEl.style.color = '#c4414d';
@@ -445,6 +639,33 @@ async function main() {
       input.classList.add('invalid');
       input.focus();
     };
+    rsvpForm.addEventListener('submit', event => {
+      event.preventDefault();
+      const name = rsvpName.value.trim();
+      const fail = (el, text) => { rsvpError.textContent = text; el.classList.remove('invalid'); void el.offsetWidth; el.classList.add('invalid'); };
+      if (!name) { fail(rsvpName, 'Vui lòng nhập tên của bạn'); return rsvpName.focus(); }
+      if (!rsvpState.attend) return fail(rsvpForm.querySelector('[data-group="attend"]'), 'Hãy cho chúng tôi biết bạn có đến được không nhé');
+      if (rsvpState.attend === 'yes' && !rsvpState.side) return fail(rsvpForm.querySelector('[data-group="side"]'), 'Bạn là khách mời của Cô Dâu hay Chú Rể?');
+      const record = { name, attend: rsvpState.attend, side: rsvpState.attend === 'yes' ? rsvpState.side : '', count: rsvpState.attend === 'yes' ? rsvpState.count : 0 };
+      try { localStorage.setItem(rsvpKey, JSON.stringify(record)); localStorage.setItem(nameKey, name); } catch (error) {}
+      savedRsvp = record;
+      rsvpSubmit.textContent = 'Cập nhật xác nhận';
+      markRsvpDone();
+      doneMode = 'rsvp';
+      document.getElementById('wish-quote-name').textContent = name;
+      if (record.attend === 'yes') {
+        const ev = record.side === 'groom' ? eventInfo.groom : eventInfo.bride;
+        doneTitle.textContent = 'Hẹn gặp bạn!';
+        thanksEl.textContent = 'Cảm ơn ' + name + ' đã xác nhận. Chúng tôi rất mong được đón tiếp bạn.';
+        document.getElementById('wish-quote-text').textContent = (record.side === 'groom' ? 'Khách Chú Rể' : 'Khách Cô Dâu') + ' · ' + record.count + ' người · ' + ev.time + ', ' + ev.weekday + ' ' + ev.date + ' · ' + eventInfo.venue;
+      } else {
+        doneTitle.textContent = 'Cảm ơn bạn!';
+        thanksEl.textContent = 'Rất tiếc bạn không thể đến, cảm ơn ' + name + ' đã báo cho chúng tôi biết.';
+        document.getElementById('wish-quote-text').textContent = 'Xin lỗi, tôi bận rồi';
+      }
+      againBtn.hidden = true;
+      sheet.classList.add('sent');
+    });
     form.addEventListener('submit', event => {
       event.preventDefault();
       const name = nameInput.value.trim();
@@ -459,12 +680,18 @@ async function main() {
         localStorage.setItem(mineKey, JSON.stringify(saved.slice(-20)));
         localStorage.setItem(nameKey, name);
       } catch (error) {}
-      closeModal();
       messageInput.value = '';
       countEl.textContent = '0/200';
       startWishes();
-      window.setTimeout(() => showWish(wish), 450);
-      showToast('Cảm ơn ' + name + ' đã gửi lời chúc');
+      pendingWish = wish;
+      doneMode = 'wish';
+      againBtn.hidden = false;
+      doneTitle.textContent = 'Cảm ơn bạn!';
+      againBtn.textContent = 'Gửi thêm lời chúc';
+      thanksEl.textContent = 'Lời chúc của ' + name + ' đã được gửi tới cô dâu và chú rể.';
+      document.getElementById('wish-quote-name').textContent = name;
+      document.getElementById('wish-quote-text').textContent = '“' + message + '”';
+      sheet.classList.add('sent');
     });
     const open = () => {
       startWishes();
