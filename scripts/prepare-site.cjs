@@ -133,6 +133,7 @@ async function main() {
   html = `${html.slice(0, galleryStart)}${gallery}${html.slice(galleryEnd)}`;
   const galleryPhotoRules = allWeddingPhotos.map((file, index) => `#GALLERY2 .ladi-gallery-view-item[data-index="${index}"],#GALLERY2 .ladi-gallery-control-item[data-index="${index}"]{background-image:url("/assets/wedding-photos/${file}")!important;}`).join('');
   const headlineText = {
+    HEADLINE105: 'Trân trọng cảm ơn',
     HEADLINE4: coverDate,
     HEADLINE129: `${invitation.shortBride}<br>`,
     HEADLINE130: invitation.shortGroom,
@@ -174,6 +175,7 @@ async function main() {
     HEADLINE79: invitation.shortBride.toLowerCase(),
   };
   for (const [id, text] of Object.entries(headlineText)) html = replaceHeadline(html, id, text);
+  html = html.replace(/<a\b[^>]*id="IMAGE(?:67|68|69)"[^>]*>[\s\S]*?<\/a>/g, '');
 
   const calendarIds = [185, 186, 187, 188, 189, 190, 191, 199, 200, 201, 202, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 218, 219, 232, 233, 184, 217, 203, 204, 205]
     .map(number => `HEADLINE${number}`)
@@ -196,7 +198,7 @@ async function main() {
   }
   calendarRules.push('#IMAGE102{top:256.7px!important;left:293.768px!important;}#IMAGE103{top:256.7px!important;left:241.214px!important;}#GROUP146{display:none!important;}');
   calendarRules.push('#BOX1 > .ladi-box,#BOX2 > .ladi-box,#BOX4 > .ladi-box,#BOX5 > .ladi-box,#BOX8 > .ladi-box,#BOX9 > .ladi-box,#BOX17 > .ladi-box{background-position:center 20%!important;}#GALLERY2 .ladi-gallery-view-item,#GALLERY2 .ladi-gallery-control-item{background-position:center 20%!important;}');
-  html = html.replace('</head>', `<style id="invitation-data-layout">${calendarRules.join('')}${galleryPhotoRules}</style><style id="invitation-stable-viewport">html,body{max-width:100%;overflow-x:clip!important;overscroll-behavior-x:none}.ladi-wraper{overflow-x:clip!important}</style></head>`);
+  html = html.replace('</head>', `<style id="invitation-data-layout">${calendarRules.join('')}${galleryPhotoRules}#HEADLINE105{left:78px!important;width:213px!important}#HEADLINE105>.ladi-headline{text-align:center!important}</style><style id="invitation-stable-viewport">html,body{max-width:100%;overflow-x:clip!important;overscroll-behavior-x:none}.ladi-wraper{overflow-x:clip!important}</style></head>`);
   html = html
     .replaceAll('Thuỳ Linh', invitation.bride)
     .replaceAll('Đắc Long', invitation.groom)
