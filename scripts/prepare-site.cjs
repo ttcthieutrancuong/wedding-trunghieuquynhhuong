@@ -7,6 +7,7 @@ const publicDir = path.join(root, 'public');
 const publicAssetsDir = path.join(publicDir, 'assets');
 const invitation = require('../src/data/invitation.json');
 const photoSets = require('../src/data/photo-gallery.json');
+const wishes = require('../src/data/wishes.json');
 const coverDate = invitation.events.brideFamily.date.replaceAll('/', '.');
 
 function replaceHeadline(html, id, text) {
@@ -259,7 +260,11 @@ async function main() {
   #invitation-cover .cover-date { position: absolute; top: 73.8%; left: 50%; transform: translate(-50%, -50%); min-width: 160px; padding: 4px 5px; background: #f7f6f2; color: #68734d; font: 28px/1.2 Georgia, serif; letter-spacing: .01em; white-space: nowrap; }
   #invitation-cover.is-opening { opacity: 0; visibility: hidden; }
   @media (prefers-reduced-motion: reduce) { #invitation-cover { transition-duration: 0ms; } }
+  #wish-feed { position: fixed; left: 10px; bottom: 46px; z-index: 2147482000; width: min(300px, calc(100% - 70px)); max-height: 240px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 45%); mask-image: linear-gradient(to bottom, transparent 0, #000 45%); font-family: Arial, Helvetica, sans-serif; }
+  #wish-feed .wish { align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 7px 12px; border-radius: 14px; background: rgba(214, 140, 146, .62); color: #fff; font-size: 13px; line-height: 1.4; text-shadow: 0 1px 2px rgba(0,0,0,.18); word-break: break-word; will-change: transform, opacity; }
+  #wish-feed .wish b { font-weight: 700; }
 </style>
+<div id="wish-feed" aria-live="polite" aria-label="Lời chúc từ khách mời"></div>
 <script>
   (() => {
     const cover = document.getElementById('invitation-cover');
@@ -296,7 +301,49 @@ async function main() {
     musicToggle.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleMusic(); }
     });
+    const wishes = ${JSON.stringify(wishes)};
+    const feed = document.getElementById('wish-feed');
+    let wishIndex = Math.floor(Math.random() * wishes.length);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ease = 'cubic-bezier(.22, 1, .36, 1)';
+    const flip = mutate => {
+      const before = new Map([...feed.children].map(el => [el, el.getBoundingClientRect().top]));
+      mutate();
+      if (reduceMotion) return;
+      for (const [el, top] of before) {
+        if (!el.isConnected) continue;
+        const delta = top - el.getBoundingClientRect().top;
+        if (Math.abs(delta) > 0.5) el.animate([{ transform: 'translateY(' + delta + 'px)' }, { transform: 'translateY(0)' }], { duration: 600, easing: ease });
+      }
+    };
+    const leave = item => {
+      if (item.dataset.leaving) return;
+      item.dataset.leaving = '1';
+      const done = () => flip(() => item.remove());
+      if (reduceMotion) return done();
+      const fade = item.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-12px)' }], { duration: 500, easing: 'ease-in', fill: 'forwards' });
+      fade.onfinish = done;
+    };
+    const showWish = () => {
+      const wish = wishes[wishIndex++ % wishes.length];
+      const item = document.createElement('div');
+      item.className = 'wish';
+      const name = document.createElement('b');
+      name.textContent = wish.name;
+      item.append(name, ': ' + wish.message);
+      flip(() => feed.appendChild(item));
+      if (!reduceMotion) item.animate([{ opacity: 0, transform: 'translateY(24px) scale(.96)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { duration: 600, easing: ease });
+      [...feed.children].filter(el => !el.dataset.leaving).slice(0, -4).forEach(leave);
+      window.setTimeout(() => leave(item), 12000);
+    };
+    let wishTimer = 0;
+    const startWishes = () => {
+      if (wishTimer) return;
+      showWish();
+      wishTimer = window.setInterval(() => { if (!document.hidden) showWish(); }, 3500);
+    };
     const open = () => {
+      startWishes();
       playMusic();
       cover.classList.add('is-opening');
       window.setTimeout(() => cover.remove(), 750);

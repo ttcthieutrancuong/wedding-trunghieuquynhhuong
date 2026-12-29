@@ -503,7 +503,11 @@ Răng long đầu bạc , vẹn nghĩa phu thê nha .</div></div><div class="jmi
   #invitation-cover .cover-date { position: absolute; top: 73.8%; left: 50%; transform: translate(-50%, -50%); min-width: 160px; padding: 4px 5px; background: #f7f6f2; color: #68734d; font: 28px/1.2 Georgia, serif; letter-spacing: .01em; white-space: nowrap; }
   #invitation-cover.is-opening { opacity: 0; visibility: hidden; }
   @media (prefers-reduced-motion: reduce) { #invitation-cover { transition-duration: 0ms; } }
+  #wish-feed { position: fixed; left: 10px; bottom: 46px; z-index: 2147482000; width: min(300px, calc(100% - 70px)); max-height: 240px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 45%); mask-image: linear-gradient(to bottom, transparent 0, #000 45%); font-family: Arial, Helvetica, sans-serif; }
+  #wish-feed .wish { align-self: flex-start; max-width: 100%; box-sizing: border-box; padding: 7px 12px; border-radius: 14px; background: rgba(214, 140, 146, .62); color: #fff; font-size: 13px; line-height: 1.4; text-shadow: 0 1px 2px rgba(0,0,0,.18); word-break: break-word; will-change: transform, opacity; }
+  #wish-feed .wish b { font-weight: 700; }
 </style>
+<div id="wish-feed" aria-live="polite" aria-label="Lời chúc từ khách mời"></div>
 <script>
   (() => {
     const cover = document.getElementById('invitation-cover');
@@ -540,7 +544,49 @@ Răng long đầu bạc , vẹn nghĩa phu thê nha .</div></div><div class="jmi
     musicToggle.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleMusic(); }
     });
+    const wishes = [{"name":"Quốc Anh","message":"Chúc mừng bro nhé <3 <3"},{"name":"em Giang","message":"Chúc anh chị trăm năm hạnh phúc ❤️"},{"name":"Bảo f16","message":"Chúc anh chị trăm năm hạnh phúc"},{"name":"Phương Quang","message":"Chúc hai bạn trăm năm hạnh phúc, bạc đầu nghĩa phu thê, mãi mãi yêu thương và đồng hành cùng nhau trên mọi chặng đường."},{"name":"Long Nguyen","message":"Chúc 2 bạn trăm năm hạnh phúc nhé"},{"name":"Thu Hà","message":"Chúc mừng hai bạn nha, mãi hạnh phúc như hôm nay nhé 🥰"},{"name":"Minh Đức","message":"Chúc vợ chồng mới sớm có tin vui, tổ ấm ngập tràn tiếng cười!"},{"name":"Ngọc Mai","message":"Đám cưới đẹp quá! Chúc hai bạn bách niên giai lão 💕"},{"name":"Hoàng Nam","message":"Chúc mừng ông bạn thân cuối cùng cũng có chủ 😆 Hạnh phúc nhé!"},{"name":"Lan Anh","message":"Chúc 2 vợ chồng luôn yêu thương, thấu hiểu và đồng hành bên nhau."},{"name":"Tuấn Kiệt","message":"Chúc mừng anh chị, hẹn gặp ở tiệc cưới nhé!"},{"name":"Hải Yến","message":"Cô dâu xinh quá trời! Chúc hai bạn trăm năm hạnh phúc ❤️"}];
+    const feed = document.getElementById('wish-feed');
+    let wishIndex = Math.floor(Math.random() * wishes.length);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ease = 'cubic-bezier(.22, 1, .36, 1)';
+    const flip = mutate => {
+      const before = new Map([...feed.children].map(el => [el, el.getBoundingClientRect().top]));
+      mutate();
+      if (reduceMotion) return;
+      for (const [el, top] of before) {
+        if (!el.isConnected) continue;
+        const delta = top - el.getBoundingClientRect().top;
+        if (Math.abs(delta) > 0.5) el.animate([{ transform: 'translateY(' + delta + 'px)' }, { transform: 'translateY(0)' }], { duration: 600, easing: ease });
+      }
+    };
+    const leave = item => {
+      if (item.dataset.leaving) return;
+      item.dataset.leaving = '1';
+      const done = () => flip(() => item.remove());
+      if (reduceMotion) return done();
+      const fade = item.animate([{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-12px)' }], { duration: 500, easing: 'ease-in', fill: 'forwards' });
+      fade.onfinish = done;
+    };
+    const showWish = () => {
+      const wish = wishes[wishIndex++ % wishes.length];
+      const item = document.createElement('div');
+      item.className = 'wish';
+      const name = document.createElement('b');
+      name.textContent = wish.name;
+      item.append(name, ': ' + wish.message);
+      flip(() => feed.appendChild(item));
+      if (!reduceMotion) item.animate([{ opacity: 0, transform: 'translateY(24px) scale(.96)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }], { duration: 600, easing: ease });
+      [...feed.children].filter(el => !el.dataset.leaving).slice(0, -4).forEach(leave);
+      window.setTimeout(() => leave(item), 12000);
+    };
+    let wishTimer = 0;
+    const startWishes = () => {
+      if (wishTimer) return;
+      showWish();
+      wishTimer = window.setInterval(() => { if (!document.hidden) showWish(); }, 3500);
+    };
     const open = () => {
+      startWishes();
       playMusic();
       cover.classList.add('is-opening');
       window.setTimeout(() => cover.remove(), 750);
