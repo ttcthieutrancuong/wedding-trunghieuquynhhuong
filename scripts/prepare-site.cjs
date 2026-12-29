@@ -6,6 +6,7 @@ const captureDir = path.join(root, 'original-capture');
 const publicDir = path.join(root, 'public');
 const publicAssetsDir = path.join(publicDir, 'assets');
 const invitation = require('../src/data/invitation.json');
+const photoSets = require('../src/data/photo-gallery.json');
 const coverDate = invitation.events.brideFamily.date.replaceAll('/', '.');
 
 function replaceHeadline(html, id, text) {
@@ -72,24 +73,22 @@ async function main() {
     );
   }
 
-  const primaryPhotos = [
-    'Gemini_Generated_Image_0bd6dde8c35b19ec.jpg',
-    'Gemini_Generated_Image_76bd384928b2c8ac.jpg',
-    'Gemini_Generated_Image_9b158942a0d94cbc.jpg',
-    'Gemini_Generated_Image_b9d92ea0de501e9f.jpg',
-    'Gemini_Generated_Image_bc77459ec1398fd2.jpg',
-  ];
-  for (const file of primaryPhotos) {
-    await fs.access(path.join(publicAssetsDir, 'img-primary', file));
+  const primaryPhotos = photoSets.primary;
+  const allWeddingPhotos = [...photoSets.primary, ...photoSets.secondary];
+  if (primaryPhotos.length !== 14 || photoSets.secondary.length !== 11) {
+    throw new Error('Expected 14 img-primary photos and 11 img-secondary photos.');
+  }
+  for (const file of allWeddingPhotos) {
+    await fs.access(path.join(publicAssetsDir, 'wedding-photos', file));
   }
   const photoBindings = [
     ['mo-phong-bi-duoi-', primaryPhotos[0]],
-    ['mo-phong-bi-tren-', primaryPhotos[1]],
-    ['duoi-phong-bi-', primaryPhotos[2]],
-    ['all-of-me-loves-all-of-you-', primaryPhotos[3]],
-    ['screenshot_1795453488-', primaryPhotos[4]],
-    ['screenshot_1795453471-', primaryPhotos[0]],
-    ['anh-thank-you-cuoi-', primaryPhotos[4]],
+    ['mo-phong-bi-tren-', primaryPhotos[4]],
+    ['duoi-phong-bi-', primaryPhotos[8]],
+    ['all-of-me-loves-all-of-you-', primaryPhotos[9]],
+    ['screenshot_1795453488-', primaryPhotos[10]],
+    ['screenshot_1795453471-', primaryPhotos[11]],
+    ['anh-thank-you-cuoi-', primaryPhotos[12]],
     ['album-anh-chung-1-', primaryPhotos[0]],
     ['album-anh-chung-2-', primaryPhotos[1]],
     ['album-anh-chung-3-', primaryPhotos[2]],
@@ -100,9 +99,13 @@ async function main() {
   for (const asset of manifest) {
     const binding = photoBindings.find(([sourcePart]) => asset.url.includes(sourcePart));
     if (!binding) continue;
-    const localUrl = `/assets/img-primary/${binding[1]}`;
+    const localUrl = `/assets/wedding-photos/${binding[1]}`;
     urlMap.set(asset.url, localUrl);
     replacementInventory.push({ source: asset.url, replacement: localUrl });
+  }
+
+  for (const [index, file] of allWeddingPhotos.entries()) {
+    replacementInventory.push({ source: `${index < primaryPhotos.length ? 'img-primary' : 'img-secondary'}/${file}`, replacement: `/assets/wedding-photos/${file}` });
   }
 
   for (const asset of manifest.filter(item => (item.contentType || '').includes('css') && item.file)) {
@@ -115,6 +118,20 @@ async function main() {
 
   let html = page.html;
   html = remapUrls(html, urlMap);
+  const galleryStart = html.lastIndexOf('<div', html.indexOf('id="GALLERY2"'));
+  const galleryEnd = html.indexOf('<div id="HEADLINE231"', galleryStart);
+  if (galleryStart < 0 || galleryEnd < 0) throw new Error('Could not find the original photo gallery in the captured page.');
+  let gallery = html.slice(galleryStart, galleryEnd);
+  gallery = gallery.replace('data-max-item="5"', `data-max-item="${allWeddingPhotos.length}"`);
+  gallery = gallery.replace('data-current="4"', 'data-current="0"');
+  gallery = gallery.replace('class="ladi-gallery-view-item" data-index="0"', 'class="ladi-gallery-view-item selected" data-index="0"');
+  gallery = gallery.replace('class="ladi-gallery-view-item selected" data-index="4"', 'class="ladi-gallery-view-item" data-index="4"');
+  const extraViewItems = allWeddingPhotos.slice(5).map((_, index) => `<div class="ladi-gallery-view-item" data-index="${index + 5}"></div>`).join('');
+  gallery = gallery.replace('</div><div class="ladi-gallery-control">', `${extraViewItems}</div><div class="ladi-gallery-control">`);
+  const extraControlItems = allWeddingPhotos.slice(5).map((_, index) => `<div class="ladi-gallery-control-item" data-index="${index + 5}"></div>`).join('');
+  gallery = gallery.replace('</div><div class="ladi-gallery-control-arrow ladi-gallery-control-arrow-left">', `${extraControlItems}</div><div class="ladi-gallery-control-arrow ladi-gallery-control-arrow-left">`);
+  html = `${html.slice(0, galleryStart)}${gallery}${html.slice(galleryEnd)}`;
+  const galleryPhotoRules = allWeddingPhotos.map((file, index) => `#GALLERY2 .ladi-gallery-view-item[data-index="${index}"],#GALLERY2 .ladi-gallery-control-item[data-index="${index}"]{background-image:url("/assets/wedding-photos/${file}")!important;}`).join('');
   const headlineText = {
     HEADLINE4: coverDate,
     HEADLINE129: `${invitation.shortBride}<br>`,
@@ -179,7 +196,7 @@ async function main() {
   }
   calendarRules.push('#IMAGE102{top:256.7px!important;left:293.768px!important;}#IMAGE103{top:256.7px!important;left:241.214px!important;}#GROUP146{display:none!important;}');
   calendarRules.push('#BOX1 > .ladi-box,#BOX2 > .ladi-box,#BOX4 > .ladi-box,#BOX5 > .ladi-box,#BOX8 > .ladi-box,#BOX9 > .ladi-box,#BOX17 > .ladi-box{background-position:center 20%!important;}#GALLERY2 .ladi-gallery-view-item,#GALLERY2 .ladi-gallery-control-item{background-position:center 20%!important;}');
-  html = html.replace('</head>', `<style id="invitation-data-layout">${calendarRules.join('')}</style><style id="invitation-stable-viewport">html,body{max-width:100%;overflow-x:clip!important;overscroll-behavior-x:none}.ladi-wraper{overflow-x:clip!important}</style></head>`);
+  html = html.replace('</head>', `<style id="invitation-data-layout">${calendarRules.join('')}${galleryPhotoRules}</style><style id="invitation-stable-viewport">html,body{max-width:100%;overflow-x:clip!important;overscroll-behavior-x:none}.ladi-wraper{overflow-x:clip!important}</style></head>`);
   html = html
     .replaceAll('Thuỳ Linh', invitation.bride)
     .replaceAll('Đắc Long', invitation.groom)
