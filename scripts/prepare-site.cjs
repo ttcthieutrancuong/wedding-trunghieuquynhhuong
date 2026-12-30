@@ -522,6 +522,13 @@ async function main() {
     const errorEl = document.getElementById('wish-error');
     const sheet = document.getElementById('wish-sheet');
     const rsvpKey = 'wedding-rsvp';
+    const submitEndpoint = ${JSON.stringify(invitation.submitEndpoint || '')};
+    const sendToSheet = payload => {
+      if (!submitEndpoint) return;
+      try {
+        fetch(submitEndpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ time: new Date().toISOString() }, payload)), keepalive: true }).catch(() => {});
+      } catch (error) {}
+    };
     const eventInfo = ${JSON.stringify({ bride: invitation.events.brideFamily, groom: invitation.events.groomFamily, venue: invitation.venue, address: invitation.address })};
     const thanksEl = document.getElementById('wish-thanks');
     let pendingWish = null;
@@ -650,6 +657,7 @@ async function main() {
       const record = { name, attend: rsvpState.attend, side: rsvpState.attend === 'yes' ? rsvpState.side : '', count: rsvpState.attend === 'yes' ? rsvpState.count : 0 };
       try { localStorage.setItem(rsvpKey, JSON.stringify(record)); localStorage.setItem(nameKey, name); } catch (error) {}
       savedRsvp = record;
+      sendToSheet({ type: 'rsvp', name, attend: record.attend === 'yes' ? 'Có' : 'Không', side: record.side === 'groom' ? 'Chú rể' : record.side === 'bride' ? 'Cô dâu' : '', count: record.count });
       rsvpSubmit.textContent = 'Cập nhật xác nhận';
       markRsvpDone();
       doneMode = 'rsvp';
@@ -675,6 +683,7 @@ async function main() {
       if (message.length < 3) return invalidate(messageInput, 'Lời chúc hơi ngắn, thêm chút nữa nhé');
       const wish = { name, message, mine: true };
       wishes.push(wish);
+      sendToSheet({ type: 'wish', name, message });
       try {
         const saved = JSON.parse(localStorage.getItem(mineKey) || '[]');
         saved.push(wish);
