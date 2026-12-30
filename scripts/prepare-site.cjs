@@ -8,7 +8,6 @@ const publicAssetsDir = path.join(publicDir, 'assets');
 const invitation = require('../src/data/invitation.json');
 const photoSets = require('../src/data/photo-gallery.json');
 const wishes = require('../src/data/wishes.json');
-const coverDate = invitation.events.brideFamily.date.replaceAll('/', '.');
 
 function replaceHeadline(html, id, text) {
   const escaped = text.split(/(<br\s*\/?\s*>)/i).map(part => {
@@ -118,6 +117,16 @@ async function main() {
     await fs.writeFile(targetFile, remapUrls(css, urlMap));
   }
 
+  const unresolvedSet = new Set();
+  for (const side of ['groom', 'bride']) {
+  const own = side === 'groom' ? invitation.events.groomFamily : invitation.events.brideFamily;
+  const other = side === 'groom' ? invitation.events.brideFamily : invitation.events.groomFamily;
+  const evVenue = event => event.venue || invitation.venue;
+  const evAddress = event => event.address || invitation.address;
+  const dateParts = event => { const [day, month, year] = event.date.split('/'); return { day, month, year }; };
+  const coverDate = own.date.replaceAll('/', '.');
+  const firstName = side === 'groom' ? invitation.shortGroom : invitation.shortBride;
+  const secondName = side === 'groom' ? invitation.shortBride : invitation.shortGroom;
   let html = page.html;
   html = remapUrls(html, urlMap);
   const galleryStart = html.lastIndexOf('<div', html.indexOf('id="GALLERY2"'));
@@ -137,39 +146,45 @@ async function main() {
   const headlineText = {
     HEADLINE105: 'Trân trọng cảm ơn',
     HEADLINE4: coverDate,
-    HEADLINE129: `${invitation.shortBride}<br>`,
-    HEADLINE130: invitation.shortGroom,
+    HEADLINE129: `${firstName}<br>`,
+    HEADLINE130: secondName,
     HEADLINE132: `Ông: ${invitation.brideParents[0]}<br>Bà: ${invitation.brideParents[1]}<br>`,
     HEADLINE134: `Ông: ${invitation.groomParents[0]}<br>Bà: ${invitation.groomParents[1]}<br>`,
-    HEADLINE153: invitation.address,
-    HEADLINE155: invitation.events.brideFamily.family,
-    HEADLINE156: invitation.address,
+    HEADLINE153: evAddress(own),
+    HEADLINE155: own.family,
+    HEADLINE156: evAddress(own),
     HEADLINE161: `Ông: ${invitation.groomParents[0]}<br>Bà: ${invitation.groomParents[1]}<br>`,
     HEADLINE163: `Ông: ${invitation.brideParents[0]}<br>Bà: ${invitation.brideParents[1]}<br>`,
-    HEADLINE173: `${invitation.events.brideFamily.time}, ${invitation.events.brideFamily.weekday}`,
-    HEADLINE174: '23',
-    HEADLINE175: 'tháng 01<br>',
-    HEADLINE176: 'năm 2027<br>',
-    HEADLINE177: `(Tức ngày ${invitation.events.brideFamily.lunar})<br>`,
-    HEADLINE178: `Lễ thành hôn ${invitation.events.brideFamily.family.toLowerCase()}<br>được tổ chức vào lúc<br>`,
-    HEADLINE164: `${invitation.events.groomFamily.time}, ${invitation.events.groomFamily.weekday}`,
-    HEADLINE165: '22',
-    HEADLINE166: 'tháng 01<br>',
-    HEADLINE167: 'năm 2027<br>',
-    HEADLINE168: `(Tức ngày ${invitation.events.groomFamily.lunar})<br>`,
-    HEADLINE152: `Tiệc cưới ${invitation.events.groomFamily.family.toLowerCase()}<br>được tổ chức vào lúc<br>`,
-    HEADLINE169: invitation.venue,
-    HEADLINE170: invitation.address,
-    HEADLINE179: invitation.venue,
-    HEADLINE180: invitation.address,
+    HEADLINE173: `${other.time}, ${other.weekday}`,
+    HEADLINE174: dateParts(other).day,
+    HEADLINE175: `tháng ${dateParts(other).month}<br>`,
+    HEADLINE176: `năm ${dateParts(other).year}<br>`,
+    HEADLINE177: `(Tức ngày ${other.lunar})<br>`,
+    HEADLINE178: `${other.title}<br>được tổ chức vào lúc<br>`,
+    HEADLINE164: `${own.time}, ${own.weekday}`,
+    HEADLINE165: dateParts(own).day,
+    HEADLINE166: `tháng ${dateParts(own).month}<br>`,
+    HEADLINE167: `năm ${dateParts(own).year}<br>`,
+    HEADLINE168: `(Tức ngày ${own.lunar})<br>`,
+    HEADLINE152: `${own.title}<br>được tổ chức vào lúc<br>`,
+    HEADLINE179: evVenue(own),
+    HEADLINE180: evAddress(own),
+    HEADLINE169: evVenue(other),
+    HEADLINE170: evAddress(other),
     HEADLINE231: `${invitation.shortGroom} & ${invitation.shortBride}<br>Tên bố mẹ chú rể: ${invitation.groomParents.join(' & ')}<br>Tên bố mẹ cô dâu: ${invitation.brideParents.join(' & ')}<br>${invitation.venue}<br>${invitation.address}<br>Nhà trai: ${invitation.events.groomFamily.date}, ${invitation.events.groomFamily.time}<br>Nhà gái: ${invitation.events.brideFamily.date}, ${invitation.events.brideFamily.time}`,
-    HEADLINE235: `${invitation.shortBride} & ${invitation.shortGroom}<br>${invitation.venue}<br>${invitation.address}<br>${invitation.events.brideFamily.time}, Thứ Bảy, ngày ${invitation.events.brideFamily.date}`,
+    HEADLINE235: `${firstName} & ${secondName}<br>${evVenue(own)}<br>${evAddress(own)}<br>${own.time}, ${own.weekday}, ngày ${own.date}`,
     HEADLINE183: 'January',
     HEADLINE81: `${invitation.events.timeline[0].time}<br>${invitation.events.timeline[0].label}`,
     HEADLINE82: `${invitation.events.timeline[1].time}<br>${invitation.events.timeline[1].label}`,
     HEADLINE226: 'NHÀ TRAI',
     HEADLINE230: 'NHÀ GÁI',
-    HEADLINE39: invitation.invitationText,
+    HEADLINE39: own.invitationText || invitation.invitationText,
+    ...(side === 'groom' ? {
+      HEADLINE131: 'NHÀ TRAI', HEADLINE132: `Ông: ${invitation.groomParents[0]}<br>Bà: ${invitation.groomParents[1]}<br>`,
+      HEADLINE133: 'nhà gái', HEADLINE134: `Ông: ${invitation.brideParents[0]}<br>Bà: ${invitation.brideParents[1]}<br>`,
+      HEADLINE162: 'nhà trai', HEADLINE163: `Ông: ${invitation.groomParents[0]}<br>Bà: ${invitation.groomParents[1]}<br>`,
+      HEADLINE160: 'nhà gái', HEADLINE161: `Ông: ${invitation.brideParents[0]}<br>Bà: ${invitation.brideParents[1]}<br>`,
+    } : {}),
     HEADLINE95: `${invitation.brideFamilyNote}<br>${invitation.closingText}`,
     HEADLINE228: `${invitation.events.timeline[2].time}<br>${invitation.events.timeline[2].label}`,
     HEADLINE229: '',
@@ -199,6 +214,9 @@ async function main() {
     calendarRules.push(`#${id}{top:${calendarRows[row]}px!important;left:${calendarCols[column]}px!important;}`);
   }
   calendarRules.push('#IMAGE102{top:256.7px!important;left:293.768px!important;}#IMAGE103{top:256.7px!important;left:241.214px!important;}#GROUP146{display:none!important;}');
+  // Mỗi nhà chỉ hiện sự kiện của mình: ẩn trái tim ngày kia, ẩn khối sự kiện thứ hai và thu gọn section.
+  calendarRules.push(side === 'groom' ? '#IMAGE102{display:none!important;}' : '#IMAGE103{display:none!important;}');
+  calendarRules.push('#BOX27,#GROUP130,#HEADLINE178,#GROUP124,#IMAGE83,#IMAGE79{display:none!important;}#SECTION14{height:800px!important;}');
   calendarRules.push('#BOX1 > .ladi-box,#BOX2 > .ladi-box,#BOX4 > .ladi-box,#BOX5 > .ladi-box,#BOX8 > .ladi-box,#BOX9 > .ladi-box,#BOX17 > .ladi-box{background-position:center 20%!important;}#GALLERY2 .ladi-gallery-view-item,#GALLERY2 .ladi-gallery-control-item{background-position:center 20%!important;}');
   html = html.replace('</head>', `<style id="invitation-data-layout">${calendarRules.join('')}${galleryPhotoRules}#HEADLINE105{left:78px!important;width:213px!important}#HEADLINE105>.ladi-headline{text-align:center!important}</style><style id="invitation-stable-viewport">html,body{max-width:100%;overflow-x:clip!important;overscroll-behavior-x:none}.ladi-wraper{overflow-x:clip!important}</style></head>`);
   html = html
@@ -209,9 +227,9 @@ async function main() {
     .replaceAll('27.12.2026', coverDate)
     .replaceAll('Thuỳ Linh &amp; Đắc Long', `${invitation.bride} &amp; ${invitation.groom}`)
     .replaceAll('Thuỳ Linh và Đắc Long', `${invitation.bride} và ${invitation.groom}`)
-    .replaceAll('Nhà hàng Ánh Tuyết', invitation.venue)
-    .replaceAll('Số 339, Đường Hai Bà Trưng, Phúc Yên, Phú Thọ', invitation.address)
-    .replaceAll('Địa chỉ: số 339, Đường Hai Bà Trưng, Phúc Yên, Phú Thọ', `Địa chỉ: ${invitation.address}`)
+    .replaceAll('Nhà hàng Ánh Tuyết', evVenue(own))
+    .replaceAll('Số 339, Đường Hai Bà Trưng, Phúc Yên, Phú Thọ', evAddress(own))
+    .replaceAll('Địa chỉ: số 339, Đường Hai Bà Trưng, Phúc Yên, Phú Thọ', `Địa chỉ: ${evAddress(own)}`)
     .replaceAll('Nguyễn Hoàng Điệp', invitation.brideParents[0])
     .replaceAll('Nguyễn Thị Hiền', invitation.brideParents[1])
     .replaceAll('Nguyễn Văn Chính', invitation.groomParents[0])
@@ -220,9 +238,10 @@ async function main() {
     .replaceAll('Nguyễn Phương Ngọc', invitation.brideParents[0])
     .replaceAll('Phan Thị Phương Lan', invitation.brideParents[1])
     .replaceAll('December', 'January');
-  const mapSearch = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${invitation.venue}, ${invitation.address}`)}`;
-  html = html.replace(/href="https:\/\/www\.google\.com\/maps\/[^\"]*"/g, `href="${mapSearch}"`);
-  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${invitation.shortBride} &amp; ${invitation.shortGroom} Wedding Day</title>`);
+  const mapFor = event => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${evVenue(event)}, ${evAddress(event)}`)}`;
+  let mapIndex = 0;
+  html = html.replace(/href="https:\/\/www\.google\.com\/maps\/[^\"]*"/g, () => `href="${mapFor(mapIndex++ < 2 ? other : own)}"`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${firstName} &amp; ${secondName} Wedding Day</title>`);
   const rsvpSection = `
 <div id="rsvp-section" class="ladi-section">
 <style>
@@ -232,8 +251,10 @@ async function main() {
   #rsvp-section .rs-kicker { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0 0 4px; font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: #77805f; }
   #rsvp-section h2 { margin: 4px 0 18px; font: 400 46px/1.25 "QkVZTEUEVSRkVDVElPTiSRUdVTEFSLlRURg", "TESQSSRUdVTEFSLlRURg", Georgia, serif; color: #52613e; }
   #rsvp-section .rs-lead { margin: 0 auto 28px; max-width: 310px; font-size: 14px; line-height: 1.75; color: #66704e; }
-  #rsvp-section .rs-events { display: flex; gap: 12px; margin: 0 0 32px; }
+  #rsvp-section .rs-events { display: flex; justify-content: center; margin: 0 0 32px; }
+  #rsvp-section .rs-events .rs-card { max-width: 240px; }
   #rsvp-section .rs-card { flex: 1; padding: 16px 8px 14px; border: 1px solid #c9cfb2; border-radius: 14px; background: rgba(255, 255, 255, .6); }
+  #rsvp-section .rs-card.own { border: 2px solid #52613e; background: #fff; box-shadow: 0 6px 16px rgba(82, 97, 62, .14); }
   #rsvp-section .rs-card b { display: block; margin-bottom: 6px; font-size: 11.5px; letter-spacing: .18em; text-transform: uppercase; color: #77805f; font-weight: 400; }
   #rsvp-section .rs-card span { display: block; font-size: 22px; line-height: 1.2; color: #52613e; }
   #rsvp-section .rs-card small { display: block; margin-top: 4px; font-size: 12.5px; color: #66704e; }
@@ -248,18 +269,17 @@ async function main() {
 <div class="rs-inner">
   <p class="rs-kicker">Rsvp</p>
   <h2>Xác nhận<br>tham dự</h2>
-  <p class="rs-lead">Sự hiện diện của bạn là niềm vinh hạnh của gia đình chúng tôi. Hãy cho chúng tôi biết bạn có thể đến để chuẩn bị chu đáo nhất.</p>
+  <p class="rs-lead">Sự hiện diện của bạn là niềm vinh hạnh của gia đình ${own.family.toLowerCase()}. Hãy cho chúng tôi biết bạn có thể đến để chuẩn bị chu đáo nhất.</p>
   <div class="rs-events">
-    <div class="rs-card"><b>Nhà gái</b><span>${invitation.events.brideFamily.date.slice(0, 5)}</span><small>${invitation.events.brideFamily.time} · ${invitation.events.brideFamily.weekday}</small></div>
-    <div class="rs-card"><b>Nhà trai</b><span>${invitation.events.groomFamily.date.slice(0, 5)}</span><small>${invitation.events.groomFamily.time} · ${invitation.events.groomFamily.weekday}</small></div>
+    <div class="rs-card own"><b>${own.title}</b><span>${own.date.slice(0, 5)}</span><small>${own.time} · ${own.weekday}</small></div>
   </div>
   <button id="rsvp-cta" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17M9 15l2.2 2.2L15.5 13"/></svg><span>Xác nhận tham dự</span></button>
   <p id="rsvp-status" role="status"></p>
 </div>
 </div>`;
   html = html.replace('<div id="SECTION12"', () => `${rsvpSection}<div id="SECTION12"`);
-  const [eventDay, eventMonth, eventYear] = invitation.events.brideFamily.date.split('/');
-  const countdownEnd = new Date(`${eventYear}-${eventMonth}-${eventDay}T${invitation.events.brideFamily.time}:00+07:00`).getTime();
+  const [eventDay, eventMonth, eventYear] = own.date.split('/');
+  const countdownEnd = new Date(`${eventYear}-${eventMonth}-${eventDay}T${own.time}:00+07:00`).getTime();
   html = html.replaceAll('1798347600000', String(countdownEnd));
   const runtimeAsset = manifest.find(asset => asset.url.includes('/ladipagev3.min.js') && asset.url.includes('1796007275600'));
   const runtimeLocal = runtimeAsset ? urlMap.get(runtimeAsset.url) : '';
@@ -397,11 +417,6 @@ async function main() {
         <button class="opt" type="button" data-value="no" aria-pressed="false">Xin lỗi, tôi bận rồi</button>
       </div>
       <div id="rsvp-extra">
-        <label>Bạn là khách mời của ai?</label>
-        <div class="opts" data-group="side">
-          <button class="opt" type="button" data-value="bride" aria-pressed="false">Cô Dâu</button>
-          <button class="opt" type="button" data-value="groom" aria-pressed="false">Chú Rể</button>
-        </div>
         <label>Số lượng tham dự</label>
         <div class="stepper"><span>Tính cả bạn</span><span class="ctl"><button type="button" id="rsvp-minus" aria-label="Giảm">&minus;</button><output id="rsvp-count">1</output><button type="button" id="rsvp-plus" aria-label="Tăng">+</button></span></div>
       </div>
@@ -521,7 +536,8 @@ async function main() {
     const countEl = document.getElementById('wish-count');
     const errorEl = document.getElementById('wish-error');
     const sheet = document.getElementById('wish-sheet');
-    const rsvpKey = 'wedding-rsvp';
+    const rsvpKey = ${JSON.stringify('wedding-rsvp-' + side)};
+    const inviteSide = ${JSON.stringify(side)};
     const submitEndpoint = ${JSON.stringify(invitation.submitEndpoint || '')};
     const sendToSheet = payload => {
       if (!submitEndpoint) return;
@@ -529,7 +545,7 @@ async function main() {
         fetch(submitEndpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ time: new Date().toISOString() }, payload)), keepalive: true }).catch(() => {});
       } catch (error) {}
     };
-    const eventInfo = ${JSON.stringify({ bride: invitation.events.brideFamily, groom: invitation.events.groomFamily, venue: invitation.venue, address: invitation.address })};
+    const eventInfo = ${JSON.stringify({ own, venue: evVenue(own), address: evAddress(own) })};
     const thanksEl = document.getElementById('wish-thanks');
     let pendingWish = null;
     const suggestions = ['Trăm năm hạnh phúc', 'Bạc đầu răng long', 'Sớm có tin vui nhé', 'Mãi yêu thương nhau'];
@@ -565,7 +581,7 @@ async function main() {
     const rsvpSubmit = document.getElementById('rsvp-submit');
     const doneTitle = document.getElementById('done-title');
     const againBtn = document.getElementById('wish-again');
-    const rsvpState = { attend: '', side: '', count: 1 };
+    const rsvpState = { attend: '', side: inviteSide, count: 1 };
     let doneMode = 'wish';
     const setTab = tab => {
       sheet.dataset.tab = tab;
@@ -591,7 +607,7 @@ async function main() {
     let savedRsvp = null;
     try { savedRsvp = JSON.parse(localStorage.getItem(rsvpKey) || 'null'); } catch (error) {}
     if (savedRsvp) {
-      Object.assign(rsvpState, { attend: savedRsvp.attend, side: savedRsvp.side, count: savedRsvp.count || 1 });
+      Object.assign(rsvpState, { attend: savedRsvp.attend, count: savedRsvp.count || 1 });
       rsvpName.value = savedRsvp.name || rsvpName.value;
       rsvpSubmit.textContent = 'Cập nhật xác nhận';
     }
@@ -653,20 +669,19 @@ async function main() {
       const fail = (el, text) => { rsvpError.textContent = text; el.classList.remove('invalid'); void el.offsetWidth; el.classList.add('invalid'); };
       if (!name) { fail(rsvpName, 'Vui lòng nhập tên của bạn'); return rsvpName.focus(); }
       if (!rsvpState.attend) return fail(rsvpForm.querySelector('[data-group="attend"]'), 'Hãy cho chúng tôi biết bạn có đến được không nhé');
-      if (rsvpState.attend === 'yes' && !rsvpState.side) return fail(rsvpForm.querySelector('[data-group="side"]'), 'Bạn là khách mời của Cô Dâu hay Chú Rể?');
-      const record = { name, attend: rsvpState.attend, side: rsvpState.attend === 'yes' ? rsvpState.side : '', count: rsvpState.attend === 'yes' ? rsvpState.count : 0 };
+      const record = { name, attend: rsvpState.attend, side: inviteSide, count: rsvpState.attend === 'yes' ? rsvpState.count : 0 };
       try { localStorage.setItem(rsvpKey, JSON.stringify(record)); localStorage.setItem(nameKey, name); } catch (error) {}
       savedRsvp = record;
-      sendToSheet({ type: 'rsvp', name, attend: record.attend === 'yes' ? 'Có' : 'Không', side: record.side === 'groom' ? 'Chú rể' : record.side === 'bride' ? 'Cô dâu' : '', count: record.count });
+      sendToSheet({ type: 'rsvp', name, attend: record.attend === 'yes' ? 'Có' : 'Không', side: inviteSide === 'groom' ? 'Nhà trai' : 'Nhà gái', count: record.count });
       rsvpSubmit.textContent = 'Cập nhật xác nhận';
       markRsvpDone();
       doneMode = 'rsvp';
       document.getElementById('wish-quote-name').textContent = name;
       if (record.attend === 'yes') {
-        const ev = record.side === 'groom' ? eventInfo.groom : eventInfo.bride;
+        const ev = eventInfo.own;
         doneTitle.textContent = 'Hẹn gặp bạn!';
         thanksEl.textContent = 'Cảm ơn ' + name + ' đã xác nhận. Chúng tôi rất mong được đón tiếp bạn.';
-        document.getElementById('wish-quote-text').textContent = (record.side === 'groom' ? 'Khách Chú Rể' : 'Khách Cô Dâu') + ' · ' + record.count + ' người · ' + ev.time + ', ' + ev.weekday + ' ' + ev.date + ' · ' + eventInfo.venue;
+        document.getElementById('wish-quote-text').textContent = (inviteSide === 'groom' ? 'Khách Chú Rể' : 'Khách Cô Dâu') + ' · ' + record.count + ' người · ' + ev.time + ', ' + ev.weekday + ' ' + ev.date + ' · ' + eventInfo.venue;
       } else {
         doneTitle.textContent = 'Cảm ơn bạn!';
         thanksEl.textContent = 'Rất tiếc bạn không thể đến, cảm ơn ' + name + ' đã báo cho chúng tôi biết.';
@@ -725,14 +740,18 @@ async function main() {
 </script>
 </body>`);
 
+  await fs.writeFile(path.join(publicDir, `invitation-${side}.html`), html);
+  for (const match of html.matchAll(/https:\/\/[^"' )]+/g)) unresolvedSet.add(match[0]);
+  }
+
   await fs.rm(path.join(publicDir, 'index.html'), { force: true });
-  await fs.writeFile(path.join(publicDir, 'invitation.html'), html);
+  await fs.rm(path.join(publicDir, 'invitation.html'), { force: true });
   await fs.writeFile(path.join(publicAssetsDir, 'asset-inventory.json'), JSON.stringify(inventory, null, 2));
   await fs.writeFile(path.join(publicAssetsDir, 'image-replacements.json'), JSON.stringify(replacementInventory, null, 2));
-  const unresolvedAssets = [...new Set([...html.matchAll(/https:\/\/[^"' )]+/g)].map(match => match[0]))]
+  const unresolvedAssets = [...unresolvedSet]
     .filter(url => /ladicdn\.com|fonts\.(?:googleapis|gstatic)\.com/.test(url) && !urlMap.has(url));
   await fs.writeFile(path.join(publicDir, 'unresolved-assets.json'), JSON.stringify(unresolvedAssets, null, 2));
-  console.log(JSON.stringify({ page: path.join(publicDir, 'invitation.html'), localAssets: inventory.length, unresolvedLocalAssetUrls: unresolvedAssets.length }, null, 2));
+  console.log(JSON.stringify({ pages: ['invitation-groom.html', 'invitation-bride.html'].map(file => path.join(publicDir, file)), localAssets: inventory.length, unresolvedLocalAssetUrls: unresolvedAssets.length }, null, 2));
 }
 
 main().catch(error => { console.error(error); process.exitCode = 1; });

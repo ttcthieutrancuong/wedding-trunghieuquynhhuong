@@ -6,8 +6,14 @@
   "shortBride": "Quỳnh Hương",
   "logoInitials": "HH",
   "eventTitle": "Lễ thành hôn",
-  "groomParents": ["Trương Hồng Hà", "Hoàng Thị Hoa"],
-  "brideParents": ["Nguyễn Anh Tuấn", "Nguyễn Thị Bích Ngọc"],
+  "groomParents": [
+    "Trương Hồng Hà",
+    "Hoàng Thị Hoa"
+  ],
+  "brideParents": [
+    "Nguyễn Anh Tuấn",
+    "Nguyễn Thị Bích Ngọc"
+  ],
   "venue": "Khu đô thị Tiền Phong",
   "address": "Thôn Thường Lệ – Xã Quang Minh – Hà Nội",
   "events": {
@@ -16,19 +22,32 @@
       "weekday": "thứ sáu",
       "time": "15:30",
       "lunar": "15 tháng 12 năm Bính Ngọ",
-      "family": "Nhà trai"
+      "family": "Nhà trai",
+      "title": "Tiệc cưới nhà trai",
+      "invitationText": "Tới dự bữa cơm thân mật mừng tiệc cưới chung vui cùng gia đình chúng tôi."
     },
     "brideFamily": {
       "date": "23/01/2027",
       "weekday": "thứ bảy",
       "time": "10:30",
       "lunar": "16 tháng 12 năm Bính Ngọ",
-      "family": "Nhà gái"
+      "family": "Nhà gái",
+      "title": "Lễ thành hôn nhà gái",
+      "invitationText": "Tới dự bữa cơm thân mật mừng lễ thành hôn chung vui cùng gia đình chúng tôi."
     },
     "timeline": [
-      { "time": "10:30", "label": "Lễ thành hôn" },
-      { "time": "15:00", "label": "Đón khách" },
-      { "time": "15:30", "label": "Khai tiệc" }
+      {
+        "time": "10:30",
+        "label": "Lễ thành hôn"
+      },
+      {
+        "time": "15:00",
+        "label": "Đón khách"
+      },
+      {
+        "time": "15:30",
+        "label": "Khai tiệc"
+      }
     ]
   },
   "invitationText": "Tới dự bữa cơm thân mật mừng lễ thành hôn chung vui cùng gia đình chúng tôi.",
