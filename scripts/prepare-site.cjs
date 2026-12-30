@@ -484,9 +484,28 @@ async function main() {
     musicToggle.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleMusic(); }
     });
-    const wishes = ${JSON.stringify(wishes)};
+    const wishesEndpoint = ${JSON.stringify((invitation.submitEndpoints || {})[side] || '')};
+    // Có endpoint: lời chúc lấy từ Google Sheet. Không có endpoint (chạy thử): dùng dữ liệu mẫu src/data/wishes.json.
+    let wishes = wishesEndpoint ? [] : ${JSON.stringify(wishes)};
+    const wishKey = wish => wish.name + '|' + wish.message;
+    const loadRemoteWishes = () => {
+      if (!wishesEndpoint) return;
+      fetch(wishesEndpoint + '?action=wishes')
+        .then(response => response.json())
+        .then(list => {
+          if (!Array.isArray(list)) return;
+          const known = new Map(wishes.map(wish => [wishKey(wish), wish]));
+          const merged = list.filter(item => item && item.name && item.message).map(item => known.get(wishKey(item)) || { name: String(item.name), message: String(item.message) });
+          const mergedKeys = new Set(merged.map(wishKey));
+          wishes.filter(wish => wish.mine && !mergedKeys.has(wishKey(wish))).forEach(wish => merged.push(wish));
+          wishes = merged;
+        })
+        .catch(() => {});
+    };
+    loadRemoteWishes();
+    window.setInterval(() => { if (!document.hidden) loadRemoteWishes(); }, 60000);
     const feed = document.getElementById('wish-feed');
-    let wishIndex = Math.floor(Math.random() * wishes.length);
+    let wishIndex = Math.floor(Math.random() * 12);
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const ease = 'cubic-bezier(.22, 1, .36, 1)';
     const flip = mutate => {
@@ -565,7 +584,7 @@ async function main() {
     const suggestions = ['Trăm năm hạnh phúc', 'Bạc đầu răng long', 'Sớm có tin vui nhé', 'Mãi yêu thương nhau'];
     const mineKey = 'wedding-my-wishes';
     const nameKey = 'wedding-guest-name';
-    try { JSON.parse(localStorage.getItem(mineKey) || '[]').forEach(wish => wishes.push(wish)); } catch (error) {}
+    if (!wishesEndpoint) { try { JSON.parse(localStorage.getItem(mineKey) || '[]').forEach(wish => wishes.push(wish)); } catch (error) {} }
     try { nameInput.value = localStorage.getItem(nameKey) || ''; } catch (error) {}
     const chips = document.getElementById('wish-chips');
     suggestions.forEach(text => {

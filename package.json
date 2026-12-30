@@ -8,7 +8,9 @@
     "build": "node scripts/prepare-site.cjs && tsc --noEmit && vite build",
     "dev": "node scripts/prepare-site.cjs && vite --host 127.0.0.1 --port 5173",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "capture:original": "node capture-original.cjs"
+    "capture:original": "node capture-original.cjs",
+    "sheets:setup": "node scripts/setup-sheets.cjs all",
+    "sheets:init": "node scripts/setup-sheets.cjs init all"
   },
   "dependencies": {
     "react": "^19.3.1",

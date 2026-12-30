@@ -15,7 +15,7 @@ Mỗi nhà chỉ thấy khách của mình, tự lọc/đếm/xuất Excel (File
 3. Chọn hàm `setup` ở thanh trên → Run → cấp quyền. Sheet sẽ có 3 tab:
    - **Tổng quan**: số phản hồi, số xác nhận đến, số báo bận, **tổng số người dự kiến**, số lời chúc (tự tính).
    - **Xác nhận tham dự**: Gửi lần đầu · Cập nhật lần cuối · Tên · Tham dự (Có/Không) · Số người · Mã khách.
-   - **Lời chúc**: Thời gian · Tên · Lời chúc.
+   - **Lời chúc**: Thời gian · Tên · Lời chúc · Hiển thị (Có/Không).
 4. (Khuyến nghị) Project Settings → Script properties → thêm `TOKEN` = một chuỗi bí mật bất kỳ,
    rồi điền cùng chuỗi đó vào `submitTokens` ở bước 6. Người không biết token sẽ không ghi được dữ liệu.
 5. Deploy → New deployment → **Web app** → Execute as: **Me**, Who has access: **Anyone** → Deploy → copy URL `.../exec`.
@@ -38,4 +38,4 @@ Mỗi nhà chỉ thấy khách của mình, tự lọc/đếm/xuất Excel (File
 
 - URL và token nằm trong mã trang nên không phải bí mật tuyệt đối; token chỉ chặn việc ghi bừa.
   Muốn nghiêm ngặt hơn nên dùng backend riêng.
-- Lời chúc khách gửi chỉ hiện trên máy của chính khách đó; chưa có phần đọc lại từ Sheet.
+- **Feed lời chúc trên thiệp lấy từ tab "Lời chúc"** (40 lời mới nhất, làm mới mỗi phút, cache 60s). Muốn ẩn một lời chúc, đổi cột "Hiển thị" thành **Không**. Chưa cấu hình `submitEndpoints` thì thiệp dùng dữ liệu mẫu `src/data/wishes.json`.

@@ -1,11 +1,11 @@
 {
   "submitEndpoints": {
-    "groom": "",
-    "bride": ""
+    "groom": "https://script.google.com/macros/s/AKfycbyAgSBg3VrZXHqZKmC7I_me4n8QLDw3nT3qLH7FXoSmMcJxuCXsN7MTl6c2556vM_Pz/exec",
+    "bride": "https://script.google.com/macros/s/AKfycbzYv3DLqh-8ChTjDqLW3Rlts-qewEiyJEwiAqgJLy64krKdo7_pkSeGhQww6f6aJcO0qw/exec"
   },
   "submitTokens": {
-    "groom": "",
-    "bride": ""
+    "groom": "b82758a30a2e232ddac5dcba",
+    "bride": "2f06d4253bcd8f44d52e5cf6"
   },
   "groom": "Trương Trung Hiếu",
   "bride": "Nguyễn Quỳnh Hương",
@@ -21,7 +21,7 @@
     "Nguyễn Anh Tuấn",
     "Nguyễn Thị Bích Ngọc"
   ],
-  "venue": "Khu đô thị Tiền Phong",
+  "venue": "Khu đô thị Tiến Phong",
   "address": "Thôn Thường Lệ – Xã Quang Minh – Hà Nội",
   "events": {
     "groomFamily": {
