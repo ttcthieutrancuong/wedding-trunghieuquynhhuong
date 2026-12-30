@@ -1,19 +1,41 @@
-# Lưu lời chúc và xác nhận tham dự vào Excel
+# Quản lý khách mời bằng Excel (mỗi nhà một file)
 
-Thiệp là trang tĩnh nên cần một nơi nhận dữ liệu. Cách đơn giản và miễn phí là Google Sheets
-(mở được bằng Excel: File → Download → Microsoft Excel .xlsx).
+Thiệp nhà trai (`/nha-trai`) và thiệp nhà gái (`/nha-gai`) ghi vào **hai Google Sheet riêng**.
+Mỗi nhà chỉ thấy khách của mình, tự lọc/đếm/xuất Excel (File → Download → Microsoft Excel .xlsx).
 
-1. Tạo Google Sheet mới, ví dụ "Danh sách khách mời".
-2. Vào Extensions → Apps Script, xóa code mẫu, dán toàn bộ `docs/google-apps-script.gs`, bấm Lưu.
-3. Deploy → New deployment → loại **Web app**
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-   Bấm Deploy, cấp quyền, rồi copy **Web app URL** (dạng `https://script.google.com/macros/s/.../exec`).
-4. Dán URL vào `src/data/invitation.json`, mục `"submitEndpoint"`.
-5. Chạy `npm run build` và deploy lại.
+| | Thiệp nhà trai | Thiệp nhà gái |
+|---|---|---|
+| Google Sheet | "Khách mời – Nhà trai" | "Khách mời – Nhà gái" |
+| Cấu hình trong `src/data/invitation.json` | `submitEndpoints.groom` | `submitEndpoints.bride` |
 
-Sheet sẽ tự tạo hai tab: **Xác nhận tham dự** (Thời gian, Tên, Tham dự, Khách của, Số người)
-và **Lời chúc** (Thời gian, Tên, Lời chúc).
+## Cài đặt (làm cho từng nhà, các bước giống nhau)
 
-Lưu ý: URL này nằm trong mã trang nên ai cũng gửi được dữ liệu vào Sheet. Script đã giới hạn
-độ dài và chặn ký tự đầu công thức (`=`, `+`, `-`, `@`), nhưng không chống spam hoàn toàn.
+1. Tạo Google Sheet mới, đặt tên như bảng trên. Chia sẻ (Editor) cho đúng gia đình đó.
+2. Extensions → Apps Script → xóa code mẫu → dán toàn bộ `docs/google-apps-script.gs` → Save.
+3. Chọn hàm `setup` ở thanh trên → Run → cấp quyền. Sheet sẽ có 3 tab:
+   - **Tổng quan**: số phản hồi, số xác nhận đến, số báo bận, **tổng số người dự kiến**, số lời chúc (tự tính).
+   - **Xác nhận tham dự**: Gửi lần đầu · Cập nhật lần cuối · Tên · Tham dự (Có/Không) · Số người · Mã khách.
+   - **Lời chúc**: Thời gian · Tên · Lời chúc.
+4. (Khuyến nghị) Project Settings → Script properties → thêm `TOKEN` = một chuỗi bí mật bất kỳ,
+   rồi điền cùng chuỗi đó vào `submitTokens` ở bước 6. Người không biết token sẽ không ghi được dữ liệu.
+5. Deploy → New deployment → **Web app** → Execute as: **Me**, Who has access: **Anyone** → Deploy → copy URL `.../exec`.
+6. Điền vào `src/data/invitation.json`:
+   ```json
+   "submitEndpoints": { "groom": "<URL sheet nhà trai>", "bride": "<URL sheet nhà gái>" },
+   "submitTokens":    { "groom": "<TOKEN nhà trai>",     "bride": "<TOKEN nhà gái>" }
+   ```
+7. `npm run build` và deploy lại.
+
+## Cách hệ thống hoạt động
+
+- Khách gửi xác nhận lại (đổi ý, đổi số người) thì **dòng cũ được cập nhật**, không bị trùng
+  (nhận diện theo mã khách lưu trên trình duyệt, cột "Mã khách").
+- Cột "Tham dự" có danh sách chọn Có/Không và tô màu xanh/đỏ; hàng tiêu đề có bộ lọc.
+- Sửa lại định dạng bất cứ lúc nào bằng cách chạy lại hàm `setup` (không mất dữ liệu).
+- Mỗi lần có thay đổi code `.gs`: Deploy → Manage deployments → Edit → New version.
+
+## Lưu ý
+
+- URL và token nằm trong mã trang nên không phải bí mật tuyệt đối; token chỉ chặn việc ghi bừa.
+  Muốn nghiêm ngặt hơn nên dùng backend riêng.
+- Lời chúc khách gửi chỉ hiện trên máy của chính khách đó; chưa có phần đọc lại từ Sheet.

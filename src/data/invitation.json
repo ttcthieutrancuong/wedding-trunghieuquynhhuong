@@ -1,5 +1,12 @@
 {
-  "submitEndpoint": "",
+  "submitEndpoints": {
+    "groom": "",
+    "bride": ""
+  },
+  "submitTokens": {
+    "groom": "",
+    "bride": ""
+  },
   "groom": "Trương Trung Hiếu",
   "bride": "Nguyễn Quỳnh Hương",
   "shortGroom": "Trung Hiếu",

@@ -757,10 +757,18 @@ Răng long đầu bạc , vẹn nghĩa phu thê nha .</div></div><div class="jmi
     const rsvpKey = "wedding-rsvp-bride";
     const inviteSide = "bride";
     const submitEndpoint = "";
+    const submitToken = "";
+    const guestId = (() => {
+      try {
+        let id = localStorage.getItem('wedding-guest-id');
+        if (!id) { id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem('wedding-guest-id', id); }
+        return id;
+      } catch (error) { return ''; }
+    })();
     const sendToSheet = payload => {
       if (!submitEndpoint) return;
       try {
-        fetch(submitEndpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ time: new Date().toISOString() }, payload)), keepalive: true }).catch(() => {});
+        fetch(submitEndpoint, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ time: new Date().toISOString(), guestId, token: submitToken }, payload)), keepalive: true }).catch(() => {});
       } catch (error) {}
     };
     const eventInfo = {"own":{"date":"23/01/2027","weekday":"thứ bảy","time":"10:30","lunar":"16 tháng 12 năm Bính Ngọ","family":"Nhà gái","title":"Lễ thành hôn nhà gái","invitationText":"Tới dự bữa cơm thân mật mừng lễ thành hôn chung vui cùng gia đình chúng tôi."},"venue":"Khu đô thị Tiền Phong","address":"Thôn Thường Lệ – Xã Quang Minh – Hà Nội"};
@@ -890,7 +898,7 @@ Răng long đầu bạc , vẹn nghĩa phu thê nha .</div></div><div class="jmi
       const record = { name, attend: rsvpState.attend, side: inviteSide, count: rsvpState.attend === 'yes' ? rsvpState.count : 0 };
       try { localStorage.setItem(rsvpKey, JSON.stringify(record)); localStorage.setItem(nameKey, name); } catch (error) {}
       savedRsvp = record;
-      sendToSheet({ type: 'rsvp', name, attend: record.attend === 'yes' ? 'Có' : 'Không', side: inviteSide === 'groom' ? 'Nhà trai' : 'Nhà gái', count: record.count });
+      sendToSheet({ type: 'rsvp', name, attend: record.attend === 'yes' ? 'Có' : 'Không', count: record.count });
       rsvpSubmit.textContent = 'Cập nhật xác nhận';
       markRsvpDone();
       doneMode = 'rsvp';
