@@ -82,19 +82,20 @@ async function main() {
   for (const file of allWeddingPhotos) {
     await fs.access(path.join(publicAssetsDir, 'wedding-photos', file));
   }
+  const mainPhotos = photoSets.secondary;
   const photoBindings = [
-    ['mo-phong-bi-duoi-', primaryPhotos[0]],
-    ['mo-phong-bi-tren-', primaryPhotos[4]],
-    ['duoi-phong-bi-', primaryPhotos[8]],
-    ['all-of-me-loves-all-of-you-', primaryPhotos[9]],
-    ['screenshot_1795453488-', primaryPhotos[10]],
-    ['screenshot_1795453471-', primaryPhotos[11]],
-    ['anh-thank-you-cuoi-', primaryPhotos[12]],
-    ['album-anh-chung-1-', primaryPhotos[0]],
-    ['album-anh-chung-2-', primaryPhotos[1]],
-    ['album-anh-chung-3-', primaryPhotos[2]],
-    ['album-anh-chung-4-', primaryPhotos[3]],
-    ['album-anh-chung-5-', primaryPhotos[4]],
+    ['mo-phong-bi-duoi-', mainPhotos[5]],
+    ['mo-phong-bi-tren-', mainPhotos[1]],
+    ['duoi-phong-bi-', mainPhotos[2]],
+    ['all-of-me-loves-all-of-you-', mainPhotos[3]],
+    ['screenshot_1795453488-', mainPhotos[10]], // chú rể: HMC_9466
+    ['screenshot_1795453471-', mainPhotos[0]], // cô dâu: HMC_8260
+    ['anh-thank-you-cuoi-', mainPhotos[6]],
+    ['album-anh-chung-1-', mainPhotos[7]],
+    ['album-anh-chung-2-', mainPhotos[8]],
+    ['album-anh-chung-3-', mainPhotos[9]],
+    ['album-anh-chung-4-', mainPhotos[4]],
+    ['album-anh-chung-5-', mainPhotos[1]],
   ];
   const replacementInventory = [];
   for (const asset of manifest) {
