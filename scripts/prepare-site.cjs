@@ -127,8 +127,14 @@ async function main() {
   const coverDate = own.date.replaceAll('/', '.');
   const firstName = side === 'groom' ? invitation.shortGroom : invitation.shortBride;
   const secondName = side === 'groom' ? invitation.shortBride : invitation.shortGroom;
+  // Ảnh riêng theo nhà: ghi đè ảnh cố định (xem "bySide" trong src/data/photo-gallery.json).
+  const sideUrlMap = new Map(urlMap);
+  for (const [sourcePart, file] of Object.entries((photoSets.bySide || {})[side] || {})) {
+    await fs.access(path.join(publicAssetsDir, 'wedding-photos', file));
+    for (const asset of manifest) if (asset.url.includes(sourcePart)) sideUrlMap.set(asset.url, `/assets/wedding-photos/${file}`);
+  }
   let html = page.html;
-  html = remapUrls(html, urlMap);
+  html = remapUrls(html, sideUrlMap);
   const galleryStart = html.lastIndexOf('<div', html.indexOf('id="GALLERY2"'));
   const galleryEnd = html.indexOf('<div id="HEADLINE231"', galleryStart);
   if (galleryStart < 0 || galleryEnd < 0) throw new Error('Could not find the original photo gallery in the captured page.');
