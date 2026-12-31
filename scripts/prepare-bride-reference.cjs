@@ -56,6 +56,7 @@ async function main() {
 
   // All portrait assets in the public template are replaced with the user's own photos.
   const couplePortraits = new Set(['017.jpg', '022.jpg', '036.jpg', '037.jpg', '042.jpg', '043.jpg', '045.jpg', '047.jpg', '049.jpg', '052.jpg', '053.jpg', '054.jpg', '055.jpg']);
+  const fixedPhotos = { '017.jpg': 'HMC_9130.jpg', '036.jpg': 'HMC_8873.jpg' };
   // Ảnh cố định và ảnh ngẫu nhiên của mẫu nhà gái chỉ lấy từ img-secondary.
   const weddingPhotos = photos.secondary;
   for (const file of weddingPhotos) await fs.access(path.join(publicDir, 'assets', 'wedding-photos', file));
@@ -64,8 +65,7 @@ async function main() {
     if (!asset.file) continue;
     const name = path.basename(asset.file);
     if (couplePortraits.has(name)) {
-      const isFirstBackground = name === '017.jpg';
-      const file = isFirstBackground ? 'HMC_9130.jpg' : weddingPhotos[0];
+      const file = fixedPhotos[name] || weddingPhotos[0];
       urlMap.set(asset.url, `/assets/wedding-photos/${file}`);
     }
   }
@@ -139,7 +139,7 @@ async function main() {
   };
   for (const [id, value] of Object.entries(headlineMap)) html = replaceHeadline(html, id, value);
   html = html.replace(/(<div id="COUNTDOWN1"[^>]*data-endtime=")\d+("[^>]*data-date-end=")\d+("[^>]*>)/, `$1${countdownTarget}$2${countdownTarget}$3`);
-  for (const name of couplePortraits) html = html.replaceAll(`/assets/ziu-beige/${name}`, `/assets/wedding-photos/${weddingPhotos[0]}`);
+  for (const name of couplePortraits) html = html.replaceAll(`/assets/ziu-beige/${name}`, `/assets/wedding-photos/${fixedPhotos[name] || weddingPhotos[0]}`);
   // Lazy-loaded portrait URLs can be present in the HTML without a corresponding network request.
   html = html.replace(/https?:[^\s"'<>\\]+\.(?:jpe?g)(?:\?[^\s"'<>\\]*)?/gi, `/assets/wedding-photos/${weddingPhotos[0]}`);
   html = html.replaceAll('Duy Nam', invitation.groom).replaceAll('Vân Anh', invitation.bride)
@@ -147,7 +147,7 @@ async function main() {
     .replaceAll('Thiệp cưới Online Duy Linh', 'Thiệp cưới trực tuyến');
   html = html.replace(/href="https:\/\/maps\.app\.goo\.gl\/[^"]+"/g, `href="${invitation.mapUrl}"`);
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(`${invitation.shortBride} & ${invitation.shortGroom} Wedding Day`)}</title>`);
-  const injected = `<script>(()=>{const text=${JSON.stringify(headlineMap)};for(const [id,value] of Object.entries(text)){const node=document.getElementById(id);if(node){const target=node.querySelector('.ladi-headline')||node;target.innerHTML=value}}document.title=${JSON.stringify(`${invitation.shortBride} & ${invitation.shortGroom} Wedding Day`)};const eventAt=${countdownTarget};const updateCountdown=()=>{let remaining=Math.max(0,eventAt-Date.now());const values=[Math.floor(remaining/86400000),Math.floor(remaining/3600000)%24,Math.floor(remaining/60000)%60,Math.floor(remaining/1000)%60];values.forEach((value,index)=>{const span=document.querySelector('#COUNTDOWN_ITEM'+(index+1)+' .ladi-countdown-text span');if(span)span.textContent=index===0?String(value):String(value).padStart(2,'0')})};updateCountdown();setInterval(updateCountdown,1000);const photoFiles=${JSON.stringify(weddingPhotos)};const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};const assign=()=>{const ordered=shuffle(photoFiles);let i=0;const next=()=>ordered[(i++)%ordered.length];for(const image of document.querySelectorAll('img'))if(image.src.includes('/assets/wedding-photos/')&&!image.closest('#IMAGE1'))image.src='/assets/wedding-photos/'+next();for(const node of document.querySelectorAll('*')){const bg=getComputedStyle(node).backgroundImage;if(bg.includes('/assets/wedding-photos/')&&!node.closest('#IMAGE1'))node.style.backgroundImage='url("/assets/wedding-photos/'+next()+'")'}};assign();setTimeout(assign,800);const audio=new Audio('/assets/music/wedding-music.mp3');audio.loop=true;const button=document.getElementById('BUTTON4');if(button){button.style.cursor='pointer';button.addEventListener('click',async e=>{e.stopPropagation();try{if(audio.paused){await audio.play();button.setAttribute('aria-label','Tắt nhạc')}else{audio.pause();button.setAttribute('aria-label','Bật nhạc')}}catch{}})}document.querySelectorAll('a[href*="facebook.com"],a[href*="instagram.com"],a[href*="tiktok.com"],a[href*="zalo.me"]').forEach(a=>a.style.display='none')})();</script>`;
+  const injected = `<script>(()=>{const text=${JSON.stringify(headlineMap)};for(const [id,value] of Object.entries(text)){const node=document.getElementById(id);if(node){const target=node.querySelector('.ladi-headline')||node;target.innerHTML=value}}document.title=${JSON.stringify(`${invitation.shortBride} & ${invitation.shortGroom} Wedding Day`)};const eventAt=${countdownTarget};const updateCountdown=()=>{let remaining=Math.max(0,eventAt-Date.now());const values=[Math.floor(remaining/86400000),Math.floor(remaining/3600000)%24,Math.floor(remaining/60000)%60,Math.floor(remaining/1000)%60];values.forEach((value,index)=>{const span=document.querySelector('#COUNTDOWN_ITEM'+(index+1)+' .ladi-countdown-text span');if(span)span.textContent=index===0?String(value):String(value).padStart(2,'0')})};updateCountdown();setInterval(updateCountdown,1000);const firstImage=document.querySelector('#IMAGE12 .ladi-image-background');if(firstImage)firstImage.style.setProperty('background-position','center 22%','important');const photoFiles=${JSON.stringify(weddingPhotos)};const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};const assign=()=>{const ordered=shuffle(photoFiles);let i=0;const next=()=>ordered[(i++)%ordered.length];for(const image of document.querySelectorAll('img'))if(image.src.includes('/assets/wedding-photos/')&&!image.closest('#IMAGE1,#IMAGE12'))image.src='/assets/wedding-photos/'+next();for(const node of document.querySelectorAll('*')){const bg=getComputedStyle(node).backgroundImage;if(bg.includes('/assets/wedding-photos/')&&!node.closest('#IMAGE1,#IMAGE12'))node.style.backgroundImage='url("/assets/wedding-photos/'+next()+'")'}};assign();setTimeout(assign,800);const audio=new Audio('/assets/music/wedding-music.mp3');audio.loop=true;const button=document.getElementById('BUTTON4');if(button){button.style.cursor='pointer';button.addEventListener('click',async e=>{e.stopPropagation();try{if(audio.paused){await audio.play();button.setAttribute('aria-label','Tắt nhạc')}else{audio.pause();button.setAttribute('aria-label','Bật nhạc')}}catch{}})}document.querySelectorAll('a[href*="facebook.com"],a[href*="instagram.com"],a[href*="tiktok.com"],a[href*="zalo.me"]').forEach(a=>a.style.display='none')})();</script>`;
 
   const wishStart = functionalPage.indexOf('<div id="wish-feed"');
   const flowStart = functionalPage.indexOf('    const wishesEndpoint =');
