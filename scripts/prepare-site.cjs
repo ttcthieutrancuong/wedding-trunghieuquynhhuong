@@ -244,9 +244,7 @@ async function main() {
     .replaceAll('Nguyễn Phương Ngọc', invitation.brideParents[0])
     .replaceAll('Phan Thị Phương Lan', invitation.brideParents[1])
     .replaceAll('December', 'January');
-  const mapFor = event => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${evVenue(event)}, ${evAddress(event)}`)}`;
-  let mapIndex = 0;
-  html = html.replace(/href="https:\/\/www\.google\.com\/maps\/[^\"]*"/g, () => `href="${mapFor(mapIndex++ < 2 ? other : own)}"`);
+  html = html.replace(/href="https:\/\/(?:www\.google\.com\/maps|maps\.app\.goo\.gl)[^"]*"/g, () => `href="${invitation.mapUrl}"`);
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${firstName} &amp; ${secondName} Wedding Day</title>`);
   const rsvpSection = `
 <div id="rsvp-section" class="ladi-section">

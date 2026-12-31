@@ -1,0 +1,277 @@
+[
+  {
+    "file": "001.css",
+    "type": "text/css; charset=utf-8",
+    "bytes": 23688
+  },
+  {
+    "file": "002.otf",
+    "type": "font/otf",
+    "bytes": 78916
+  },
+  {
+    "file": "003.ttf",
+    "type": "font/ttf",
+    "bytes": 145064
+  },
+  {
+    "file": "004.ttf",
+    "type": "font/ttf",
+    "bytes": 3056932
+  },
+  {
+    "file": "005.ttf",
+    "type": "font/ttf",
+    "bytes": 39308
+  },
+  {
+    "file": "006.ttf",
+    "type": "font/ttf",
+    "bytes": 224128
+  },
+  {
+    "file": "007.ttf",
+    "type": "font/ttf",
+    "bytes": 68652
+  },
+  {
+    "file": "008.ttf",
+    "type": "font/ttf",
+    "bytes": 141104
+  },
+  {
+    "file": "009.ttf",
+    "type": "font/ttf",
+    "bytes": 178524
+  },
+  {
+    "file": "010.otf",
+    "type": "font/otf",
+    "bytes": 95980
+  },
+  {
+    "file": "011.svg",
+    "type": "image/svg+xml",
+    "bytes": 6157
+  },
+  {
+    "file": "012.svg",
+    "type": "image/svg+xml",
+    "bytes": 3202
+  },
+  {
+    "file": "013.svg",
+    "type": "image/svg+xml",
+    "bytes": 672
+  },
+  {
+    "file": "014.otf",
+    "type": "font/otf",
+    "bytes": 39188
+  },
+  {
+    "file": "015.ttf",
+    "type": "font/ttf",
+    "bytes": 58304
+  },
+  {
+    "file": "016.png",
+    "type": "image/png",
+    "bytes": 1467480
+  },
+  {
+    "file": "017.jpg",
+    "type": "image/jpeg",
+    "bytes": 85919
+  },
+  {
+    "file": "018.png",
+    "type": "image/png",
+    "bytes": 312376
+  },
+  {
+    "file": "019.png",
+    "type": "image/png",
+    "bytes": 523266
+  },
+  {
+    "file": "020.png",
+    "type": "image/png",
+    "bytes": 462610
+  },
+  {
+    "file": "021.png",
+    "type": "image/png",
+    "bytes": 53977
+  },
+  {
+    "file": "022.jpg",
+    "type": "image/jpeg",
+    "bytes": 15357
+  },
+  {
+    "file": "023.png",
+    "type": "image/png",
+    "bytes": 956089
+  },
+  {
+    "file": "024.png",
+    "type": "image/png",
+    "bytes": 115575
+  },
+  {
+    "file": "025.png",
+    "type": "image/png",
+    "bytes": 108805
+  },
+  {
+    "file": "026.gif",
+    "type": "image/gif",
+    "bytes": 3497721
+  },
+  {
+    "file": "027.png",
+    "type": "image/png",
+    "bytes": 9677
+  },
+  {
+    "file": "028.woff2",
+    "type": "font/woff2",
+    "bytes": 11916
+  },
+  {
+    "file": "029.woff2",
+    "type": "font/woff2",
+    "bytes": 37520
+  },
+  {
+    "file": "030.woff2",
+    "type": "font/woff2",
+    "bytes": 39260
+  },
+  {
+    "file": "031.woff2",
+    "type": "font/woff2",
+    "bytes": 32272
+  },
+  {
+    "file": "032.woff2",
+    "type": "font/woff2",
+    "bytes": 8928
+  },
+  {
+    "file": "033.png",
+    "type": "image/png",
+    "bytes": 313840
+  },
+  {
+    "file": "034.png",
+    "type": "image/png",
+    "bytes": 195503
+  },
+  {
+    "file": "035.png",
+    "type": "image/png",
+    "bytes": 154540
+  },
+  {
+    "file": "036.jpg",
+    "type": "image/jpeg",
+    "bytes": 58249
+  },
+  {
+    "file": "037.jpg",
+    "type": "image/jpeg",
+    "bytes": 28963
+  },
+  {
+    "file": "038.png",
+    "type": "image/png",
+    "bytes": 12134
+  },
+  {
+    "file": "039.png",
+    "type": "image/png",
+    "bytes": 10263
+  },
+  {
+    "file": "040.png",
+    "type": "image/png",
+    "bytes": 14832
+  },
+  {
+    "file": "041.png",
+    "type": "image/png",
+    "bytes": 47095
+  },
+  {
+    "file": "042.jpg",
+    "type": "image/jpeg",
+    "bytes": 39816
+  },
+  {
+    "file": "043.jpg",
+    "type": "image/jpeg",
+    "bytes": 24592
+  },
+  {
+    "file": "044.png",
+    "type": "image/png",
+    "bytes": 413647
+  },
+  {
+    "file": "045.jpg",
+    "type": "image/jpeg",
+    "bytes": 50670
+  },
+  {
+    "file": "046.png",
+    "type": "image/png",
+    "bytes": 23803
+  },
+  {
+    "file": "047.jpg",
+    "type": "image/jpeg",
+    "bytes": 45077
+  },
+  {
+    "file": "048.png",
+    "type": "image/png",
+    "bytes": 210829
+  },
+  {
+    "file": "049.jpg",
+    "type": "image/jpeg",
+    "bytes": 45347
+  },
+  {
+    "file": "050.png",
+    "type": "image/png",
+    "bytes": 18518
+  },
+  {
+    "file": "051.png",
+    "type": "image/png",
+    "bytes": 8921
+  },
+  {
+    "file": "052.jpg",
+    "type": "image/jpeg",
+    "bytes": 54434
+  },
+  {
+    "file": "053.jpg",
+    "type": "image/jpeg",
+    "bytes": 93679
+  },
+  {
+    "file": "054.jpg",
+    "type": "image/jpeg",
+    "bytes": 75247
+  },
+  {
+    "file": "055.jpg",
+    "type": "image/jpeg",
+    "bytes": 65004
+  }
+]
