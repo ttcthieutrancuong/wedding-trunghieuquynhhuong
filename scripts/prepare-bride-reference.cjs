@@ -79,6 +79,7 @@ async function main() {
   }
   for (const [remote, local] of urlMap) html = html.split(remote).join(local);
   html = html.replaceAll('&amp;amp;', '&amp;');
+  html = html.replace('https://media.vocaroo.com/mp3/19FcBxOdcoX1', '/assets/music/wedding-music.mp3');
 
   const own = invitation.events.brideFamily;
   const other = invitation.events.groomFamily;
@@ -94,17 +95,17 @@ async function main() {
   const address = own.address || invitation.address;
   const venue = own.venue || invitation.venue;
   const headlineMap = {
-    HEADLINE3: `${invitation.shortBride} & ${invitation.shortGroom}`,
+    HEADLINE3: `${invitation.shortBride.trim().split(' ').pop()} & ${invitation.shortGroom.trim().split(' ').pop()}`,
     HEADLINE5: own.date.replaceAll('/', '.'),
-    HEADLINE6: invitation.shortGroom,
-    HEADLINE10: invitation.shortBride,
+    HEADLINE6: invitation.shortBride,
+    HEADLINE10: invitation.shortGroom,
     HEADLINE25: `Ông: ${invitation.groomParents[0]}<br>Bà: ${invitation.groomParents[1]}`,
     HEADLINE26: `Ông: ${invitation.brideParents[0]}<br>Bà: ${invitation.brideParents[1]}`,
     HEADLINE27: address,
     HEADLINE28: address,
-    HEADLINE31: invitation.shortGroom,
-    HEADLINE32: invitation.shortBride,
-    HEADLINE43: `Trân trọng kính mời Quý khách<br>${invitation.invitationText}`,
+    HEADLINE31: invitation.shortBride,
+    HEADLINE32: invitation.shortGroom,
+    HEADLINE43: `Trân trọng kính mời Quý khách<br>${own.invitationText || invitation.invitationText}`,
     HEADLINE59: `TẠI: ${venue}`,
     HEADLINE62: `(Tức ngày ${own.lunar})`,
     HEADLINE64: mainDate.day,
@@ -118,16 +119,17 @@ async function main() {
     HEADLINE168: `NĂM ${otherDate.year}`,
     HEADLINE169: `${other.time}, ${other.weekday}`,
     HEADLINE170: `THÁNG ${otherDate.month}`,
-    HEADLINE77: `${invitation.events.timeline[0].time}<br>${invitation.events.timeline[0].label}`,
-    HEADLINE78: `${invitation.events.timeline[1].time}<br>${invitation.events.timeline[1].label}`,
-    HEADLINE79: `${invitation.events.timeline[2].time}<br>${invitation.events.timeline[2].label}`,
+    // Mốc giờ của nhà gái: đón khách rồi đến lễ thành hôn đúng giờ của sự kiện.
+    HEADLINE77: `${invitation.events.timeline[1].time}<br>${invitation.events.timeline[1].label}`,
+    HEADLINE78: `${own.time}<br>${own.title}`,
+    HEADLINE79: '',
     HEADLINE158: 'January',
     HEADLINE92: 'Chú rể',
-    HEADLINE93: invitation.groom.toLocaleUpperCase('vi'),
+    HEADLINE93: invitation.shortGroom.toLocaleUpperCase('vi'),
     HEADLINE94: 'Cô dâu',
-    HEADLINE95: invitation.bride.toLocaleUpperCase('vi'),
-    HEADLINE103: invitation.groom.slice(0, 1),
-    HEADLINE102: invitation.bride.slice(0, 1),
+    HEADLINE95: invitation.shortBride.toLocaleUpperCase('vi'),
+    HEADLINE103: invitation.shortGroom.trim().split(' ').pop().slice(0, 1),
+    HEADLINE102: invitation.shortBride.trim().split(' ').pop().slice(0, 1),
     HEADLINE97: '“Hôn nhân là hành trình cùng nhau vun đắp mỗi ngày.”',
     HEADLINE104: '“Cảm ơn vì đã cùng nhau viết nên câu chuyện này.”',
     HEADLINE159: '“Mỗi bức ảnh lưu giữ một khoảnh khắc yêu thương.”',
@@ -136,6 +138,7 @@ async function main() {
     HEADLINE163: invitation.brideFamilyNote,
     BUTTON4: 'BẬT NHẠC',
     BUTTON_TEXT4: 'BẬT NHẠC',
+    BUTTON_TEXT3: 'Xác nhận tham dự',
   };
   for (const [id, value] of Object.entries(headlineMap)) html = replaceHeadline(html, id, value);
   html = html.replace(/(<div id="COUNTDOWN1"[^>]*data-endtime=")\d+("[^>]*data-date-end=")\d+("[^>]*>)/, `$1${countdownTarget}$2${countdownTarget}$3`);
@@ -148,6 +151,30 @@ async function main() {
   html = html.replace(/href="https:\/\/maps\.app\.goo\.gl\/[^"]+"/g, `href="${invitation.mapUrl}"`);
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(`${invitation.shortBride} & ${invitation.shortGroom} Wedding Day`)}</title>`);
   const injected = `<script>(()=>{const text=${JSON.stringify(headlineMap)};for(const [id,value] of Object.entries(text)){const node=document.getElementById(id);if(node){const target=node.querySelector('.ladi-headline')||node;target.innerHTML=value}}document.title=${JSON.stringify(`${invitation.shortBride} & ${invitation.shortGroom} Wedding Day`)};const eventAt=${countdownTarget};const updateCountdown=()=>{let remaining=Math.max(0,eventAt-Date.now());const values=[Math.floor(remaining/86400000),Math.floor(remaining/3600000)%24,Math.floor(remaining/60000)%60,Math.floor(remaining/1000)%60];values.forEach((value,index)=>{const span=document.querySelector('#COUNTDOWN_ITEM'+(index+1)+' .ladi-countdown-text span');if(span)span.textContent=index===0?String(value):String(value).padStart(2,'0')})};updateCountdown();setInterval(updateCountdown,1000);const firstImage=document.querySelector('#IMAGE12 .ladi-image-background');if(firstImage)firstImage.style.setProperty('background-position','center 22%','important');const photoFiles=${JSON.stringify(weddingPhotos)};const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};const assign=()=>{const ordered=shuffle(photoFiles);let i=0;const next=()=>ordered[(i++)%ordered.length];for(const image of document.querySelectorAll('img'))if(image.src.includes('/assets/wedding-photos/')&&!image.closest('#IMAGE1,#IMAGE12'))image.src='/assets/wedding-photos/'+next();for(const node of document.querySelectorAll('*')){const bg=getComputedStyle(node).backgroundImage;if(bg.includes('/assets/wedding-photos/')&&!node.closest('#IMAGE1,#IMAGE12'))node.style.backgroundImage='url("/assets/wedding-photos/'+next()+'")'}};assign();setTimeout(assign,800);const audio=new Audio('/assets/music/wedding-music.mp3');audio.loop=true;const button=document.getElementById('BUTTON4');if(button){button.style.cursor='pointer';button.addEventListener('click',async e=>{e.stopPropagation();try{if(audio.paused){await audio.play();button.setAttribute('aria-label','Tắt nhạc')}else{audio.pause();button.setAttribute('aria-label','Bật nhạc')}}catch{}})}document.querySelectorAll('a[href*="facebook.com"],a[href*="instagram.com"],a[href*="tiktok.com"],a[href*="zalo.me"]').forEach(a=>a.style.display='none')})();</script>`;
+  const unifiedMusicScript = injected
+    .replace("const audio=new Audio('/assets/music/wedding-music.mp3');audio.loop=true;", "const musicToggle=document.getElementById('toggle-music');")
+    .replace("try{if(audio.paused){await audio.play();button.setAttribute('aria-label','Tắt nhạc')}else{audio.pause();button.setAttribute('aria-label','Bật nhạc')}}catch{}", "musicToggle?.click()");
+
+  const [calYear, calMonth] = [Number(mainDate.year), Number(mainDate.month)];
+  const calendarCss = `<style id="bride-fixes">#SECTION7,#HEADLINE28,#HEADLINE79,#SHAPE5,#IMAGE21,#wish-open{display:none!important}#HEADLINE3>.ladi-headline{font-size:36px!important;line-height:1.2!important;white-space:normal!important}#HEADLINE6>.ladi-headline,#HEADLINE10>.ladi-headline{font-size:32px!important;line-height:1.25!important;white-space:normal!important}#HEADLINE31>.ladi-headline,#HEADLINE32>.ladi-headline{font-size:42px!important;line-height:1.35!important;white-space:normal!important}#HEADLINE93>.ladi-headline,#HEADLINE95>.ladi-headline{font-size:27px!important;line-height:1.35!important;white-space:normal!important}#wish-open.name-covered{opacity:0!important;pointer-events:none!important;transform:translateY(10px)!important}#bride-calendar{isolation:isolate}</style>`;
+  const calendarScript = `<script>(()=>{const year=${calYear},month=${calMonth},hit=${Number(mainDate.day)};const section=document.getElementById('SECTION8');if(!section)return;
+const label=e=>e.querySelector('.ladi-headline');
+const items=[...section.querySelectorAll('.ladi-element')].filter(e=>/^HEADLINE\\d+$/.test(e.id)&&label(e));
+const isDay=e=>/^(mon|tue|wed|thu|thur|fri|sat|sun|\\d{1,2})$/i.test(label(e).textContent.trim());
+const dayItems=items.filter(isDay);if(dayItems.length<31)return;
+const topOf=e=>e.getBoundingClientRect().top;const headTop=Math.min(...dayItems.map(topOf));const base=section.getBoundingClientRect();
+const heart=[...section.querySelectorAll('.ladi-element')].find(e=>/^IMAGE/.test(e.id)&&e.id!=='IMAGE29'&&e.getBoundingClientRect().width<90);
+dayItems.forEach(e=>e.style.setProperty('display','none','important'));if(heart)heart.style.setProperty('display','none','important');
+const first=(new Date(year,month-1,1).getDay()+6)%7;const total=new Date(year,month,0).getDate();
+const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let html=names.map(n=>'<span class="h">'+n+'</span>').join('');
+for(let i=0;i<first;i++)html+='<span></span>';
+for(let d=1;d<=total;d++)html+='<span class="d'+(d===hit?' hit':'')+'">'+d+'</span>';
+const grid=document.createElement('div');grid.id='bride-calendar';grid.innerHTML=html;
+grid.style.cssText='position:absolute;left:14px;width:392px;top:'+Math.round(headTop-base.top-2)+'px;display:grid;grid-template-columns:repeat(7,1fr);row-gap:10px;text-align:center;font:400 14px/22px Roboto,Arial,sans-serif;color:#907053;z-index:3';
+const st=document.createElement('style');st.textContent='#bride-calendar .h{margin-bottom:6px}#bride-calendar .d{position:relative;height:22px}#bride-calendar .hit{color:#fff;font-weight:700}#bride-calendar .hit::before{content:"";position:absolute;left:50%;top:50%;width:30px;height:30px;transform:translate(-50%,-50%);border-radius:50%;background:#907053;z-index:-1}';
+document.head.appendChild(st);(section.querySelector('.ladi-container')||section).appendChild(grid);
+})();</script>`;
 
   const wishStart = functionalPage.indexOf('<div id="wish-feed"');
   const flowStart = functionalPage.indexOf('    const wishesEndpoint =');
@@ -160,11 +187,15 @@ async function main() {
   }
   let wishFlow = functionalPage.slice(flowStart, flowEnd);
   wishFlow = wishFlow.replace("document.getElementById('rsvp-cta')", "document.getElementById('BUTTON3')");
+  // Trang nhà gái không có khối #rsvp-status của bản cũ: nếu không bỏ qua thì lần mở sau khi đã xác nhận sẽ lỗi và làm hỏng các nút.
+  wishFlow = wishFlow.replace(/      status\.textContent = '✓ ' \+ text;\n      status\.classList\.add\('show'\);/, "      if (status) { status.textContent = '✓ ' + text; status.classList.add('show'); }");
   wishFlow = wishFlow.replace("rsvpOpen.querySelector('span').textContent = 'Chỉnh sửa xác nhận';", "document.querySelector('#BUTTON_TEXT3 .ladi-headline').textContent = 'Chỉnh sửa xác nhận';");
   wishFlow = wishFlow.replace(/    const rsvpSection = document\.getElementById\('rsvp-section'\);[\s\S]*?    } else rsvpSection\.classList\.add\('in'\);\n/, '');
   const wishMarkup = `<style>${functionalPage.slice(modalCssStart, modalStyleEnd)}</style>\n${functionalPage.slice(wishStart, oldScriptStart)}`;
-  const flowScript = `<script>(()=>{${wishFlow}const invitationForm=document.querySelector('form.ladi-form');const openWish=()=>{const name=invitationForm?.elements.namedItem('name')?.value||'';const message=invitationForm?.elements.namedItem('message')?.value||'';document.getElementById('wish-name').value=name;document.getElementById('wish-message').value=message;document.getElementById('wish-open').click()};const wishButton=document.getElementById('BUTTON2');wishButton?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();openWish()});invitationForm?.addEventListener('submit',event=>{event.preventDefault();event.stopImmediatePropagation();openWish()},true);document.getElementById('BUTTON3')?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation()});})();</script>`;
-  html = html.replace('</body>', `${wishMarkup}${injected}${flowScript}</body>`);
+  const envelopeMarkup = `<style id="opening-envelope-style">#opening-envelope{position:fixed;inset:0;z-index:2147483500;display:grid;place-items:center;overflow:hidden;padding:26px 20px;background:#f8f7f4 url('/assets/ziu-beige/018.png') center/cover;text-align:center;color:#907053;transition:opacity .65s ease,visibility .65s ease}#opening-envelope.opening{opacity:0;visibility:hidden;pointer-events:none}.opening-inner{width:min(100%,370px);display:flex;flex-direction:column;align-items:center}.opening-kicker{margin:0 0 17px;font:12px/1.5 Tinos,Georgia,serif;letter-spacing:.24em;text-transform:uppercase}.opening-names{margin:0;font:clamp(25px,7vw,34px)/1.3 Prata,Georgia,serif;font-weight:400}.opening-names span{font-style:italic;color:#b69768}.opening-date{margin:12px 0 8px;font:14px/1.6 Tinos,Georgia,serif;letter-spacing:.12em}.opening-envelope-button{position:relative;display:block;width:min(72vw,270px);margin:16px auto 8px;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}.opening-envelope-art{display:block;width:100%;height:auto;filter:drop-shadow(0 12px 18px rgba(95,74,52,.18));transition:transform .65s cubic-bezier(.2,.8,.2,1)}.opening-seal{position:absolute;left:50%;top:60%;width:56px;height:56px;transform:translate(-50%,-50%);filter:drop-shadow(0 3px 5px rgba(64,46,25,.2));transition:transform .65s cubic-bezier(.2,.8,.2,1)}.opening-envelope-button:focus-visible{outline:2px solid #907053;outline-offset:7px;border-radius:8px}.opening-envelope-button:active .opening-seal{transform:translate(-50%,-50%) scale(.94)}#opening-envelope.opening .opening-envelope-art{transform:translateY(-22px) rotateX(18deg) scale(1.04)}#opening-envelope.opening .opening-seal{transform:translate(-50%,-75%) scale(.75)}.opening-instruction{margin:4px 0 0;font:italic 14px/1.6 Tinos,Georgia,serif;letter-spacing:.04em}.opening-tap{margin:17px 0 0;padding:11px 26px;border:1px solid rgba(144,112,83,.55);border-radius:999px;background:rgba(255,255,255,.48);color:#806448;font:12px Tinos,Georgia,serif;letter-spacing:.18em;text-transform:uppercase}@media(prefers-reduced-motion:reduce){#opening-envelope,#opening-envelope *{transition-duration:0ms!important}}</style><section id="opening-envelope" aria-label="Mở thiệp cưới"><div class="opening-inner"><p class="opening-kicker">Trân trọng kính mời</p><h1 class="opening-names">${escapeHtml(invitation.shortBride)} <span>&amp;</span> ${escapeHtml(invitation.shortGroom)}</h1><p class="opening-date">${own.date.replaceAll('/', '.')} · ${own.time}</p><button id="opening-envelope-button" class="opening-envelope-button" type="button" aria-label="Mở phong bì thiệp cưới"><img class="opening-envelope-art" src="/assets/ziu-beige/019.png" alt="Phong bì thiệp cưới"><img class="opening-seal" src="/assets/ziu-beige/034.png" alt=""></button><p class="opening-instruction">Chạm vào phong bì để mở thiệp</p><span class="opening-tap">Mở thiệp</span></div></section>`;
+  const flowScript = `<script>(()=>{${wishFlow}const invitationForm=document.querySelector('form.ladi-form');const openWish=()=>{const name=invitationForm?.elements.namedItem('name')?.value||'';const message=invitationForm?.elements.namedItem('message')?.value||'';document.getElementById('wish-name').value=name;document.getElementById('wish-message').value=message;document.getElementById('wish-open').click()};const wishButton=document.getElementById('BUTTON2');wishButton?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();openWish()});invitationForm?.addEventListener('submit',event=>{event.preventDefault();event.stopImmediatePropagation();openWish()},true);document.getElementById('BUTTON3')?.addEventListener('click',event=>{event.preventDefault();event.stopPropagation()});const opening=document.getElementById('opening-envelope');document.documentElement.style.overflow='hidden';document.getElementById('opening-envelope-button')?.addEventListener('click',()=>{opening.classList.add('opening');document.getElementById('toggle-music')?.click();window.setTimeout(()=>{opening.remove();document.documentElement.style.overflow=''},620)});})();</script>`;
+  const nameVisibilityScript = `<script>(()=>{const floating=document.getElementById('wish-open');if(!floating||!('IntersectionObserver'in window))return;const names=['HEADLINE31','HEADLINE32','HEADLINE93','HEADLINE95'].map(id=>document.getElementById(id)).filter(Boolean);const visible=new Set();const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting&&entry.intersectionRatio>.08)visible.add(entry.target);else visible.delete(entry.target)});floating.classList.toggle('name-covered',visible.size>0)},{threshold:[0,.08,.2]});names.forEach(node=>observer.observe(node))})();</script>`;
+  html = html.replace('</body>', `${envelopeMarkup}${wishMarkup}${calendarCss}${unifiedMusicScript}${flowScript}${nameVisibilityScript}${calendarScript}</body>`);
 
   const outputFile = path.join(publicDir, 'invitation-bride.html');
   await fs.writeFile(outputFile, html);
