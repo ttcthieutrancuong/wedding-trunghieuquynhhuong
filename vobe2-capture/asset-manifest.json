@@ -1,0 +1,86 @@
+[
+  {
+    "url": "https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&family=Tinos:wght@400;700&display=swap",
+    "status": 200,
+    "contentType": "text/css; charset=utf-8",
+    "bytes": 17518,
+    "file": "assets/001.css"
+  },
+  {
+    "url": "https://w.ladicdn.com/649340684a3700001217851c/dfvn-ed-drayton-20251220110920--qeyy.otf",
+    "status": 200,
+    "contentType": "font/otf",
+    "bytes": 78916,
+    "file": "assets/002.otf"
+  },
+  {
+    "url": "https://w.ladicdn.com/649340684a3700001217851c/utm-times-20250418055107-icis3.ttf",
+    "status": 200,
+    "contentType": "font/ttf",
+    "bytes": 58304,
+    "file": "assets/003.ttf"
+  },
+  {
+    "url": "https://w.ladicdn.com/649340684a3700001217851c/nanummyeongjo-regular-20250926121557-7hxle.ttf",
+    "status": 200,
+    "contentType": "font/ttf",
+    "bytes": 3056932,
+    "file": "assets/004.ttf"
+  },
+  {
+    "url": "https://w.ladicdn.com/s768x0/649340684a3700001217851c/imgi_1_thiep-thanh-dat-element_0033_1-20251010160355-v6bgi-20251220104740-bxzy5.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 971953,
+    "file": "assets/005.png"
+  },
+  {
+    "url": "https://w.ladicdn.com/s450x450/649340684a3700001217851c/imgi_3_0024_2-20251020193427-q6beh-20251220104741-mt03v.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 92311,
+    "file": "assets/006.png"
+  },
+  {
+    "url": "https://w.ladicdn.com/s600x550/649340684a3700001217851c/imgi_4_thiep-thanh-dat-element_0031_3-20251010171938-1el86-20251220104741-jtuuu.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 553836,
+    "file": "assets/007.png"
+  },
+  {
+    "url": "https://w.ladicdn.com/s400x400/649340684a3700001217851c/imgi_10_element_0026_2-20251128143441-d8xth-20251220140409-d_apr.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 195503,
+    "file": "assets/008.png"
+  },
+  {
+    "url": "https://w.ladicdn.com/s450x600/649340684a3700001217851c/imgi_5_group-16-copy-20251028162159-z6wx5-20251220104741-1emyj.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 216021,
+    "file": "assets/009.png"
+  },
+  {
+    "url": "https://w.ladicdn.com/s400x400/649340684a3700001217851c/imgi_8_fff-20250420034256-byv87-20251220104743-dlvtf.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 11851,
+    "file": "assets/010.png"
+  },
+  {
+    "url": "https://w.ladicdn.com/s400x650/649340684a3700001217851c/imgi_6_group-17-copy-20251028162209-bzfjz-20251220104741-9lebg.png",
+    "status": 200,
+    "contentType": "image/png",
+    "bytes": 138714,
+    "file": "assets/011.png"
+  },
+  {
+    "url": "https://fonts.gstatic.com/s/opensans/v44/memvYaGs126MiZpBA-UvWbX2vVnXBbObj2OVTS-mu0SC55I.woff2",
+    "status": 200,
+    "contentType": "font/woff2",
+    "bytes": 42964,
+    "file": "assets/012.woff2"
+  }
+]

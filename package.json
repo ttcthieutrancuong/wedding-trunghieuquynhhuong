@@ -10,6 +10,8 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "capture:original": "node capture-original.cjs",
     "capture:reference": "node scripts/capture-reference.cjs",
+    "capture:local": "node scripts/capture-local-bride.cjs",
+    "check:bride": "node scripts/check-bride-flow.cjs",
     "sheets:setup": "node scripts/setup-sheets.cjs all",
     "sheets:init": "node scripts/setup-sheets.cjs init all"
   },

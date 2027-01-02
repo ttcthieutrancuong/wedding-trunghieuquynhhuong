@@ -10,6 +10,9 @@ const output = path.resolve(process.env.REFERENCE_CAPTURE_DIR || './reference-ca
 async function clickInvitationCover(page) {
   const candidates = [
     '#invitation-cover',
+    '#opening-envelope-button',
+    'a[href*="phongbi"]',
+    'a:has-text("Xem thiệp")',
     '#IMAGE7',
     '[aria-label*="mở thiệp" i]',
     '[aria-label*="open invitation" i]',
@@ -58,12 +61,20 @@ async function main() {
   const pageErrors = [];
   page.on('request', request => requests.push({ url: request.url(), type: request.resourceType() }));
   page.on('requestfailed', request => failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
-  page.on('pageerror', error => pageErrors.push(error.message));
+  page.on('pageerror', error => pageErrors.push(error.stack || error.message));
 
   try {
     const response = await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.waitForTimeout(2500);
     await page.screenshot({ path: path.join(output, 'desktop-initial.png'), fullPage: false });
+    await fs.writeFile(path.join(output, 'desktop-initial.html'), await page.content());
+    const mobileInitial = await context.newPage();
+    await mobileInitial.setViewportSize({ width: 390, height: 844 });
+    await mobileInitial.goto(target, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await mobileInitial.waitForTimeout(1800);
+    await mobileInitial.screenshot({ path: path.join(output, 'mobile-initial.png'), fullPage: false });
+    await fs.writeFile(path.join(output, 'mobile-initial.html'), await mobileInitial.content());
+    await mobileInitial.close();
     const openingControl = await clickInvitationCover(page);
     const desktopSections = await revealPageSections(page, 'desktop-section');
     await page.screenshot({ path: path.join(output, 'desktop-opened.png'), fullPage: true });
@@ -114,7 +125,7 @@ async function main() {
       viewportScreenshots.push({ name, clicked });
     }
 
-    const assets = [...new Set(requests
+    const assets = process.env.CAPTURE_SKIP_ASSETS === '1' ? [] : [...new Set(requests
       .filter(request => ['image', 'font', 'stylesheet'].includes(request.type) && /^https?:\/\//.test(request.url))
       .map(request => request.url))];
     const assetDirectory = path.join(output, 'assets');
