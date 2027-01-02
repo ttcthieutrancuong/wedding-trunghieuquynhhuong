@@ -148,7 +148,7 @@ async function main() {
     HEADLINE170: `THÁNG ${otherDate.month}`,
     // Mốc giờ của nhà gái: đón khách rồi đến lễ thành hôn đúng giờ của sự kiện.
     HEADLINE77: `${invitation.events.timeline[1].time}<br>${invitation.events.timeline[1].label}`,
-    HEADLINE78: `${own.time}<br>${own.title}`,
+    HEADLINE78: `${invitation.events.timeline[2].time}<br>${invitation.events.timeline[2].label}`,
     HEADLINE79: '',
     HEADLINE158: 'January',
     // Nhà gái: cô dâu ở trên, chú rể ở dưới.
