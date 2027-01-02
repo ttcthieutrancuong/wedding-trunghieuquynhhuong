@@ -231,6 +231,9 @@ async function main() {
   calendarRules.push(side === 'groom' ? '#IMAGE102{display:none!important;}' : '#IMAGE103{display:none!important;}');
   calendarRules.push('#BOX27,#GROUP130,#HEADLINE178,#GROUP124,#IMAGE83,#IMAGE79{display:none!important;}#SECTION14{height:800px!important;}');
   calendarRules.push('#BOX1 > .ladi-box,#BOX2 > .ladi-box,#BOX4 > .ladi-box,#BOX5 > .ladi-box,#BOX8 > .ladi-box,#BOX9 > .ladi-box,#BOX17 > .ladi-box{background-position:center 20%!important;}#GALLERY2 .ladi-gallery-view-item,#GALLERY2 .ladi-gallery-control-item{background-position:center 20%!important;}');
+  if (side === 'groom') {
+    calendarRules.push('#GROUP25{top:0px!important;left:0px!important;}#GROUP26{top:194.505px!important;left:150.785px!important;}#GROUP28{top:83.6px!important;left:247px!important;}#GROUP32{top:350px!important;left:15px!important;}');
+  }
   html = html.replace('</head>', `<style id="invitation-data-layout">${calendarRules.join('')}${galleryPhotoRules}#HEADLINE105{left:78px!important;width:213px!important}#HEADLINE105>.ladi-headline{text-align:center!important}</style><style id="invitation-stable-viewport">html,body{max-width:100%;overflow-x:clip!important;overscroll-behavior-x:none}.ladi-wraper{overflow-x:clip!important}</style></head>`);
   html = html
     .replaceAll('Thuỳ Linh', invitation.bride)
