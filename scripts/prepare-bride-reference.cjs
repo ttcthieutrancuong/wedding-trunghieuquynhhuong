@@ -126,7 +126,7 @@ async function main() {
     HEADLINE10: invitation.shortGroom,
     HEADLINE25: `Ông: ${invitation.groomParents[0]}<br>Bà: ${invitation.groomParents[1]}`,
     HEADLINE26: `Ông: ${invitation.brideParents[0]}<br>Bà: ${invitation.brideParents[1]}`,
-    HEADLINE27: address,
+    HEADLINE27: '',
     HEADLINE29: 'Nhà gái',
     HEADLINE30: 'Nhà trai',
     HEADLINE28: address,
@@ -286,7 +286,7 @@ document.head.appendChild(st);(section.querySelector('.ladi-container')||section
   // Huy hiệu "Powered by Ladipage" do runtime Ladi chèn vào <body> với class ngẫu nhiên: gỡ đi.
   const badgeScript = `<script>(()=>{const clean=()=>document.querySelectorAll('body>div[class]:not([id])').forEach(el=>{const r=el.getBoundingClientRect();if(!el.classList.contains('music-note')&&getComputedStyle(el).position==='fixed'&&r.width>90&&r.width<240&&r.height<80&&r.bottom>window.innerHeight-90&&(el.shadowRoot||!el.textContent.trim()))el.style.setProperty('display','none','important')});clean();new MutationObserver(clean).observe(document.body,{childList:true});window.setTimeout(clean,4000)})();</script>`;
   // Giữ hai mốc giờ ở phần tường bên trái ảnh timeline, tránh che mặt cô dâu chú rể.
-  const timelineCss = `<style id="bride-timeline-face-clear">#SECTION5 #IMAGE20{left:69px!important}#SECTION5 #IMAGE19{left:69px!important}#SECTION5 #HEADLINE77,#SECTION5 #HEADLINE78{left:116px!important;width:124px!important}#SECTION5 #HEADLINE77>.ladi-headline,#SECTION5 #HEADLINE78>.ladi-headline{font-size:16px!important;line-height:1.45!important;overflow-wrap:normal}</style>`;
+  const timelineCss = `<style id="bride-timeline-face-clear">#HEADLINE6{top:76px!important}#SECTION5 #BOX5{top:275px!important}#SECTION5 #BOX6{top:355px!important}#SECTION5 #IMAGE20{top:295px!important;left:270px!important}#SECTION5 #IMAGE19{top:380px!important;left:270px!important}#SECTION5 #HEADLINE77{top:292px!important}#SECTION5 #HEADLINE78{top:365px!important}#SECTION5 #HEADLINE77,#SECTION5 #HEADLINE78{left:12px!important;width:210px!important;text-align:right!important}#SECTION5 #HEADLINE77>.ladi-headline,#SECTION5 #HEADLINE78>.ladi-headline{font-size:15px!important;line-height:1.4!important;text-align:right!important;overflow-wrap:normal}</style>`;
   html = html.replace('</body>', `${envelopeMarkup}${toBrown(wishMarkup)}${calendarCss}${timelineCss}${toBrown(unifiedMusicScript)}${toBrown(flowScript)}${nameVisibilityScript}${calendarScript}${badgeScript}</body>`);
 
   const outputFile = path.join(publicDir, 'invitation-bride.html');
