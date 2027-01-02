@@ -125,6 +125,13 @@ async function main() {
   const evAddress = event => event.address || invitation.address;
   const dateParts = event => { const [day, month, year] = event.date.split('/'); return { day, month, year }; };
   const coverDate = own.date.replaceAll('/', '.');
+  if (side === 'groom') {
+    const coverSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="772" viewBox="0 0 420 772"><image href="${coverImageData}" width="420" height="772"/><svg x="0" y="75" width="420" height="110" viewBox="0 648 420 110" preserveAspectRatio="none"><image href="${coverImageData}" width="420" height="772"/></svg><text x="210" y="103" text-anchor="middle" fill="#66734e" font-family="Georgia,serif" font-size="17" font-weight="600">TRÂN TRỌNG KÍNH MỜI</text><text x="210" y="146" text-anchor="middle" fill="#66734e" font-family="cursive" font-size="29" font-style="italic">Quý khách</text><text x="210" y="180" text-anchor="middle" fill="#66734e" font-family="Georgia,serif" font-size="15" font-weight="600">TỚI DỰ LỄ THÀNH HÔN CỦA CHÚNG TÔI</text><svg x="90" y="530" width="240" height="70" viewBox="90 648 240 70" preserveAspectRatio="none"><image href="${coverImageData}" width="420" height="772"/></svg><text x="210" y="581" text-anchor="middle" fill="#68734d" font-family="Georgia,serif" font-size="30">${coverDate}</text></svg>`;
+    await fs.writeFile(path.join(publicAssetsDir, 'invitation-cover-groom.svg'), coverSvg);
+  }
+  const coverVisual = side === 'groom'
+    ? '<img src="/assets/invitation-cover-groom.svg" alt="Thiệp cưới nhà trai, chạm để mở" />'
+    : `<img src="${coverImageData}" alt="Thiệp mời, chạm để mở" /><span class="cover-date">${coverDate}</span>`;
   const firstName = side === 'groom' ? invitation.shortGroom : invitation.shortBride;
   const secondName = side === 'groom' ? invitation.shortBride : invitation.shortGroom;
   // Ảnh riêng theo nhà: ghi đè ảnh cố định (xem "bySide" trong src/data/photo-gallery.json).
@@ -312,8 +319,7 @@ async function main() {
   html = html.replace('</body>', `
 <button id="invitation-cover" type="button" aria-label="Mở thiệp cưới ${invitation.shortBride} và ${invitation.shortGroom}">
   <span class="cover-frame">
-    <img src="${coverImageData}" alt="Thiệp mời, chạm để mở" />
-    <span class="cover-date">${coverDate}</span>
+    ${coverVisual}
   </span>
 </button>
 <style>
