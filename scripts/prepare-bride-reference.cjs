@@ -56,28 +56,15 @@ async function main() {
 
   // All portrait assets in the public template are replaced with the user's own photos.
   const couplePortraits = new Set(['017.jpg', '022.jpg', '036.jpg', '037.jpg', '042.jpg', '043.jpg', '045.jpg', '047.jpg', '049.jpg', '052.jpg', '053.jpg', '054.jpg', '055.jpg']);
-  const polaroidPortraits = {
-    '042.jpg': {
-      source: '1798874954678_3104240093684206381_3104240093684206381_9f1877ce21efcfaddb5fdf220fd3f834.jpg',
-      output: 'bride-polaroid.jpg',
-    },
-    '043.jpg': {
-      source: '1798874954688_3104240093684206381_3104240093684206381_f085c0812c2a3fb658ecb25dad14c0f1.jpg',
-      output: 'groom-polaroid.jpg',
-    },
-  };
-  for (const portrait of Object.values(polaroidPortraits)) {
-    await fs.copyFile(
-      path.join(publicDir, 'assets', 'img-primary', portrait.source),
-      path.join(publicDir, 'assets', 'wedding-photos', portrait.output),
-    );
-  }
+  // These optimized copies are tracked in wedding-photos; Vercel excludes img-primary.
+  await Promise.all(['bride-polaroid.jpg', 'groom-polaroid.jpg'].map(file =>
+    fs.access(path.join(publicDir, 'assets', 'wedding-photos', file))));
   const fixedPhotos = {
     '017.jpg': 'HMC_9130.jpg',
     '022.jpg': 'HMC_6976.jpg',
     '036.jpg': 'HMC_7587.jpg',
-    '042.jpg': polaroidPortraits['043.jpg'].output,
-    '043.jpg': polaroidPortraits['042.jpg'].output,
+    '042.jpg': 'groom-polaroid.jpg',
+    '043.jpg': 'bride-polaroid.jpg',
     '045.jpg': 'HMC_8873.jpg',
     '049.jpg': 'HMC_9325.jpg',
   };
